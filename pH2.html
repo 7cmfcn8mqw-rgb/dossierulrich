@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simulation pH-mètre & titrages</title>
   <style>
     * {
@@ -93,12 +94,6 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
     }
 
-    .meter-card {
-      flex: 1 1 100%;
-      background: linear-gradient(135deg, #0e8f9a, #18a1ab);
-      color: #f9fafb;
-    }
-
     .beaker-card {
       flex: 1 1 100%;
     }
@@ -110,18 +105,6 @@
     .titration-plot-card {
       flex: 1 1 100%;
       margin-top: 8px;
-    }
-
-    .meter-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .meter-header h2 {
-      font-size: 1.1rem;
-      margin: 0;
     }
 
     .btn {
@@ -155,175 +138,6 @@
     .btn-small {
       font-size: 0.78rem;
       padding: 4px 10px;
-    }
-
-    .status-indicators {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 0.8rem;
-      align-items: center;
-    }
-
-    .led {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: #9ca3af;
-      box-shadow: 0 0 0 1px #6b7280 inset;
-    }
-
-    .led.on {
-      background: #22c55e;
-      box-shadow: 0 0 4px 1px rgba(34, 197, 94, 0.7);
-    }
-
-    .led.warn {
-      background: #f97316;
-      box-shadow: 0 0 4px 1px rgba(249, 115, 22, 0.7);
-    }
-
-    .digital-panel {
-      background: #ffffff;
-      color: #111827;
-      border-radius: 10px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      border: 1px solid #0b7280;
-      min-width: 0;
-    }
-
-    .digital-reading {
-      font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
-        Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 2.2rem;
-      letter-spacing: 0.08em;
-    }
-
-    .digital-unit {
-      font-size: 0.9rem;
-      opacity: 0.9;
-    }
-
-    .digital-status {
-      font-size: 0.75rem;
-      opacity: 0.9;
-      text-align: right;
-    }
-
-    .meter-main {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
-
-    .meter-main-left {
-      flex: 1 1 260px;
-      min-width: 0;
-    }
-
-    .meter-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    @media (max-width: 780px) {
-      .meter-controls {
-        align-items: flex-start;
-      }
-    }
-
-    .knob-panel {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      justify-content: flex-end;
-      margin-bottom: 0;
-      margin-top: 4px;
-    }
-
-    .knob-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      width: 110px;
-    }
-
-    .knob-label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .knob-arrows {
-      font-size: 1.1rem;
-      margin-bottom: 4px;
-      opacity: 0.9;
-    }
-
-    .knob {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #f9fafb, #d1d5db);
-      border: 1px solid #9ca3af;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      position: relative;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: box-shadow 0.1s ease;
-    }
-
-    .knob:active {
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-    }
-
-    .knob-indicator {
-      position: absolute;
-      width: 4px;
-      height: 20px;
-      border-radius: 999px;
-      background: #4b5563;
-      top: 6px;
-      transform-origin: 50% 22px;
-    }
-
-    .stir-buttons {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 0;
-      margin-top: 4px;
-      font-size: 0.8rem;
-      align-items: center;
-    }
-
-    .stir-buttons-label {
-      font-size: 0.8rem;
-      opacity: 0.9;
-    }
-
-    .power-wrapper {
-      margin-top: 4px;
-      margin-bottom: 4px;
-    }
-
-    .meter-status {
-      font-size: 0.8rem;
-      margin-top: 4px;
-    }
-
-    .meter-status p {
-      margin: 2px 0;
     }
 
     .beaker-grid {
@@ -488,25 +302,6 @@
       color: #6b7280;
       margin-right: 4px;
     }
-
-    .beaker-color-green .solution {
-      background: linear-gradient(
-        to top,
-        rgba(57, 255, 20, 0.95),
-        rgba(232, 255, 220, 0.98)
-      );
-      border-color: rgba(16, 185, 129, 1);
-    }
-
-    .beaker-color-pink .solution {
-      background: linear-gradient(
-        to top,
-        rgba(255, 20, 147, 0.95),
-        rgba(255, 225, 244, 0.98)
-      );
-      border-color: rgba(236, 72, 153, 1);
-    }
-
     #titrationTable {
       width: 100%;
       border-collapse: collapse;
@@ -569,6 +364,43 @@
       border-radius: 8px;
       border: 1px solid #e5e7eb;
     }
+body{background:#eef2f6;color:#132a47}
+h1{margin:5px 0 14px;font-size:1.55rem}
+.tab-btn.active{background:#173e75;color:white}
+.bench{display:grid;grid-template-columns:1.23fr 1fr;gap:20px;align-items:center}
+.device{position:relative;padding:5.2% 5% 4%;border-radius:4% / 6%;background:linear-gradient(125deg,#dddeda,#fff 41%,#dededc);box-shadow:inset 0 1px 4px #999,0 3px #aaa,0 5px #60b831,0 9px #acb0b4,0 15px 20px #142e4729;container-type:inline-size;margin:0 0 14px}
+.logo{position:absolute;left:50%;transform:translateX(-50%) scaleX(.83);top:1.3%;font:bold 3cqw Arial;letter-spacing:-.12cqw;color:#132e59;border-block:.26cqw solid}
+.screen{display:block;width:100%;border-radius:1.2%;background:#151a20;box-shadow:0 0 3px #364050}
+.screen *{font-family:Arial,sans-serif}
+#powerBtn{position:absolute;right:5%;bottom:4.8%;width:10%;height:10%;border:none;color:white;background:transparent;cursor:pointer;font-size:4cqw}
+.device.off{box-shadow:inset 0 1px 4px #999,0 7px #acb0b4}
+.off #lcd{visibility:hidden}
+.device.off .screen{background:linear-gradient(160deg,#383b3d,#13181b)}
+.zoomed{position:fixed;z-index:9999;inset:0;margin:auto;height:fit-content;width:min(96vw,134vh);padding:min(5vw,7vh);box-shadow:0 0 0 100vmax #071427dd}
+.zoomed #powerBtn{bottom:7%;right:5%}
+#zoom{cursor:pointer}
+.beaker-grid{grid-template-columns:repeat(3,1fr);gap:7px}
+.beaker{min-height:0;padding:6px 2px;background:linear-gradient(#f7fafc,#edf2f7)}
+.beaker.active{border-color:#3767ab;box-shadow:none}
+.beaker-graphic{height:154px}
+.beaker-graphic:before{content:"";position:absolute;bottom:0;left:11%;width:78%;height:78%;border:1px solid #91a8bc;border-top:3px double #91a8bc;border-radius:4px 4px 12px 12px;box-sizing:border-box}
+.solution{height:88px;background:linear-gradient(90deg,#a7d6f6,#e1f2ff 25%,#b0daf7)}
+.solution-line{bottom:88px}
+.electrode-graphic,.beaker.active .electrode-graphic{transform:translate(-50%,-4px);height:137px}
+.electrode-rod{width:10px;background:linear-gradient(90deg,#15171a,#646873,#171819);border-top:40px solid #c6cbd1;border-radius:2px}
+.beaker-title{min-height:0;font-size:.88rem}
+.beaker-subtitle{font-size:.78rem;min-height:0}
+#extraStatus{font-size:.91rem;min-height:2.8em;margin:10px 0 0}
+#titrationControls{margin-top:14px}
+#add05Btn,#add1Btn,#add2Btn{background:#165494;color:white;font-size:.95rem;padding:7px 15px}
+#titrationPlot{max-width:100%;height:auto}
+@media(max-width:850px){.bench{grid-template-columns:1fr}.version-box{display:none}h1{font-size:1.15rem;margin-left:24px}.tab-btn{font-size:.83rem}body{padding:8px}.card{padding:10px;min-width:0}.titration-grid{grid-template-columns:1fr}.beaker-title{font-size:.76rem}.beaker-subtitle{font-size:.68rem}}
+.titration-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;font-size:.88rem}
+.titration-grid>div{background:#f1f5fa;border-radius:9px;padding:10px}
+.titration-grid label{display:inline-block;margin:5px 6px 0 0}
+.titration-grid input{width:80px;border:1px solid #bdcadd;border-radius:5px;padding:5px;user-select:text}
+#titrationStatus{font-size:.85rem}
+#titrationPlot{height:240px}
   </style>
 <style>
 /* Added by script: small top-left home button */
@@ -607,86 +439,64 @@
 <a href="https://7cmfcn8mqw-rgb.github.io/dossierulrich/" class="home-btn" aria-label="Retour au menu principal" title="Menu">⟵</a>
 
   <div class="version-box">
-    Version 0.8 – pH-mètre + titrages<br>
+Titrages · SD20<br>
     d’après S. Ulrich
   </div>
 
   <div class="app">
-    <h1>Simulation d’un pH-mètre & titrages</h1>
-
+<h1>Titrages pH-métriques</h1>
     <div class="tabs">
-      <button id="tab1" class="tab-btn active">1. pH-mètre (calibration)</button>
-      <button id="tab2" class="tab-btn">2. Titrage acide fort / base forte</button>
-      <button id="tab3" class="tab-btn">3. Titrage base forte / acide fort</button>
+      <button id="tab2" class="tab-btn">1. Titrage acide fort / base forte</button>
+      <button id="tab3" class="tab-btn">2. Titrage base forte / acide fort</button>
     </div>
 
-    <div class="row">
-      <div class="card meter-card">
-        <div class="meter-header">
-          <h2>pH-mètre</h2>
-        </div>
-
-        <div class="status-indicators">
-          <span>Alimentation :</span>
-          <div id="ledPower" class="led"></div>
-          <span>Calibration :</span>
-          <div id="ledCal" class="led"></div>
-        </div>
-
-        <div class="meter-main">
-          <div class="meter-main-left">
-            <div class="digital-panel">
-              <div>
-                <div id="digitalValue" class="digital-reading">--.-</div>
-              </div>
-              <div style="text-align:right;">
-                <div class="digital-unit">pH</div>
-                <div id="digitalStatus" class="digital-status">Éteint</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="meter-controls">
-            <div class="knob-panel">
-              <div class="knob-block">
-                <div class="knob-label">Réglage pH 7</div>
-                <div class="knob-arrows">⟲ ⟳</div>
-                <div class="knob" id="knob7">
-                  <div class="knob-indicator"></div>
-                </div>
-              </div>
-              <div class="knob-block">
-                <div class="knob-label">Réglage pH 4</div>
-                <div class="knob-arrows">⟲ ⟳</div>
-                <div class="knob" id="knob4">
-                  <div class="knob-indicator"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="stir-buttons">
-              <span class="stir-buttons-label">Agitateurs (décoratifs ici) :</span>
-              <button id="stir1Btn" class="btn btn-small">Agitateur 1 : OFF</button>
-              <button id="stir2Btn" class="btn btn-small">Agitateur 2 : OFF</button>
-            </div>
-
-            <div class="power-wrapper">
-              <button id="powerBtn" class="btn btn-primary off">Marche / Arrêt</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="meter-status">
-          <p id="partDescription"></p>
-          <p id="electrodeStatus"></p>
-          <p id="extraStatus"></p>
-        </div>
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="card beaker-card">
-        <h2 style="font-size: 1rem; margin-top: 0; margin-bottom: 8px;">Béchers</h2>
+<section class="card beaker-card">
+<div class="bench">
+<div class="device" id="device">
+<div class="logo">METTLER TOLEDO</div>
+<svg class="screen" viewBox="0 0 640 358" fill="#061d60" font-size="16" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#113682"/><stop offset="1" stop-color="#2861cf"/></linearGradient>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#b3ccf5"/><stop offset="1" stop-color="#d6e6ff"/></linearGradient>
+</defs>
+<rect y="311" width="640" height="47" fill="#031c54"/>
+<g id="lcd">
+<rect width="640" height="312" fill="url(#glass)"/>
+<path stroke="#809cc4" d="M50 0V34M0 34H640M86 65V151M0 151H640M0 170H640M0 201H640M0 231H640"/>
+<text x="16" y="23" font-size="21">☰</text><text x="66" y="22" fill="#111c32">Administrator</text>
+<text id="clock" x="628" y="22" text-anchor="end" fill="#111c32"/>
+<text x="14" y="55">pH: pH method</text>
+<g id="zoom" tabindex="0" role="button" aria-label="Agrandir ou réduire l’écran">
+<rect x="585" y="35" width="55" height="42" fill="transparent"/>
+<path d="M623 44l-8 8m1-8h7v7m-18 11 8-8m-8 1v7h7" fill="none" stroke="#071c58" stroke-width="2.6"/></g>
+<g text-anchor="middle" font-size="13">
+<circle cx="52" cy="80" r="10" fill="none" stroke="#062372" stroke-width="2"/>
+<path d="M52 73v7h7M52 112v9" stroke="#062372" stroke-width="2" fill="none"/>
+<circle cx="52" cy="122" r="4"/>
+<text x="52" y="105" id="elapsed">00:00:00</text>
+<text x="52" y="135" font-size="11">ATC</text><text x="52" y="148">19.2 °C</text>
+<text x="568" y="110" font-size="30">pH</text>
+<text x="573" y="135" id="mv" font-size="16">--- mV</text>
+<text x="47" y="166">0</text><text x="581" y="166">14</text></g>
+<text id="digitalValue" aria-live="polite" text-anchor="end" x="535" y="130" font-size="100" fill="#041e76">---</text>
+<rect x="135" y="152" width="334" height="18" fill="#399e09"/>
+<rect id="marker" y="152" width="4" height="18" fill="#01196b" visibility="hidden"/>
+<path d="M45 177h9m-7 0v6l-7 11h19l-7-11v-6m-10 14h15M44 225v-13q0-9 7-5t7-2" stroke="currentColor" stroke-width="2.4" fill="none"/>
+<text x="85" y="191">ID d’échantillon</text><text x="308" y="191" font-style="italic" opacity=".52">Non défini</text>
+<text x="85" y="221">ExpertProISM</text><text x="231" y="221" font-weight="bold" font-size="14" text-decoration="overline underline">iSM</text>
+<path d="M315 224v-7m5 7v-11m5 11v-15m5 15v-19" stroke="#071e53" stroke-width="3"/>
+<rect y="232" width="640" height="31" fill="url(#blue)"/>
+<g fill="white"><text x="39" y="255" font-weight="bold" font-size="21" font-style="italic">Ⓐ</text>
+<text x="85" y="253">Automatique</text><circle cx="323" cy="247" r="10" fill="none" stroke="white" stroke-width="2"/><circle cx="323" cy="247" r="5"/>
+<text x="356" y="253">Standard</text>
+<text x="41" y="346" font-size="30" font-weight="bold">i</text>
+<path d="M307 337l13-12 13 12m-23-3v12h8v-8h4v8h8v-12" fill="none" stroke="white" stroke-width="2"/></g>
+<text id="digitalStatus" x="320" y="293" text-anchor="middle" font-size="18">En attente</text>
+</g></svg>
+<button id="powerBtn" title="Marche / Arrêt" aria-label="Marche / Arrêt">⏻</button>
+</div>
+<div>
+<h2 style="font-size:1rem;margin:0 0 12px">Position de l’électrode</h2>
         <div class="beaker-grid">
           <div class="beaker" data-becher="1">
             <div class="beaker-graphic">
@@ -697,17 +507,6 @@
             </div>
             <div class="beaker-title" id="b1Title"></div>
             <div class="beaker-subtitle" id="b1Subtitle"></div>
-          </div>
-
-          <div class="beaker" data-becher="2">
-            <div class="beaker-graphic">
-              <div class="solution">
-                <div class="stirrer" data-stirrer="2"></div>
-              </div>
-              <div class="solution-line"></div>
-            </div>
-            <div class="beaker-title" id="b2Title"></div>
-            <div class="beaker-subtitle" id="b2Subtitle"></div>
           </div>
 
           <div class="beaker" data-becher="3">
@@ -734,6 +533,10 @@
           <div class="electrode-bulb"></div>
         </div>
 
+
+<p id="extraStatus" role="status"></p>
+<button class="btn btn-small" id="stir1Btn">Agitateur : OFF</button>
+</div></div>
         <!-- Contrôles de titrage -->
         <div id="titrationControls">
           <h3 style="font-size:0.9rem; margin:4px 0 6px;">Paramètres du titrage</h3>
@@ -771,9 +574,7 @@
             <span id="titrationStatus"></span>
           </div>
         </div>
-      </div>
-    </div>
-
+</section>
     <!-- Courbe + bouton plein écran -->
     <div class="row">
       <div class="card titration-plot-card" id="titrationPlotCard" style="display:none;">
@@ -834,13 +635,10 @@
 
   <script>
     const state = {
-      poweredOn: false,
-      part: "A",
+      poweredOn: true,
+      part: "T1",
       currentBecher: 4,
-      calibrated7: false,
-      calibrated4: false,
       rinsedSinceLastSolution: false,
-      calibrationStep: 0,
       currentReading: null,
       titration: {
         mode: "AFBF",
@@ -853,8 +651,6 @@
         Veq: null,
         points: []
       },
-      knob7Angle: 0,
-      knob4Angle: 0,
       eqConstruction: {
         showSigmoid: false,
         showTangents: false,
@@ -863,22 +659,13 @@
       }
     };
 
-    const KNOB_MIN = -135;
-    const KNOB_MAX = 135;
-
-    const tab1 = document.getElementById("tab1");
     const tab2 = document.getElementById("tab2");
     const tab3 = document.getElementById("tab3");
 
     const powerBtn = document.getElementById("powerBtn");
-    const ledPower = document.getElementById("ledPower");
-    const ledCal   = document.getElementById("ledCal");
-
     const digitalValue  = document.getElementById("digitalValue");
     const digitalStatus = document.getElementById("digitalStatus");
 
-    const partDescription  = document.getElementById("partDescription");
-    const electrodeStatus  = document.getElementById("electrodeStatus");
     const extraStatus      = document.getElementById("extraStatus");
     const logContainer     = document.getElementById("log");
 
@@ -887,20 +674,13 @@
 
     const b1Title = document.getElementById("b1Title");
     const b1Subtitle = document.getElementById("b1Subtitle");
-    const b2Title = document.getElementById("b2Title");
-    const b2Subtitle = document.getElementById("b2Subtitle");
     const b3Title = document.getElementById("b3Title");
     const b3Subtitle = document.getElementById("b3Subtitle");
     const b4Title = document.getElementById("b4Title");
     const b4Subtitle = document.getElementById("b4Subtitle");
 
     const stir1Btn = document.getElementById("stir1Btn");
-    const stir2Btn = document.getElementById("stir2Btn");
     const stirrers = document.querySelectorAll(".stirrer");
-
-    const knob7 = document.getElementById("knob7");
-    const knob4 = document.getElementById("knob4");
-
     const titrationControls   = document.getElementById("titrationControls");
     const titrationPlotCard   = document.getElementById("titrationPlotCard");
     const titrationPlot       = document.getElementById("titrationPlot");
@@ -921,9 +701,6 @@
     const add2Btn           = document.getElementById("add2Btn");
     const resetTitrationBtn = document.getElementById("resetTitrationBtn");
     const titrationStatus   = document.getElementById("titrationStatus");
-
-    const becher1Div = document.querySelector('.beaker[data-becher="1"]');
-    const becher2Div = document.querySelector('.beaker[data-becher="2"]');
 
     const fullscreenBtn       = document.getElementById("fullscreenBtn");
     const fullscreenOverlay   = document.getElementById("fullscreenOverlay");
@@ -951,35 +728,25 @@
       logContainer.prepend(entry);
     }
 
-    function formatPh(v) {
-      if (v == null || isNaN(v)) return "--.-";
-      return v.toFixed(1);
-    }
-
     function log10(x) {
       return Math.log(x) / Math.LN10;
-    }
-
-    function isFullyCalibrated() {
-      return state.calibrated7 && state.calibrated4;
     }
 
     function resetAfterContamination() {
       document.body.classList.add("flash-red");
       setTimeout(() => document.body.classList.remove("flash-red"), 600);
 
-      log("❌ Rinçage oublié : contamination de l’électrode. Remise à zéro (retour au bécher de repos, calibration perdue).");
 
+      log("Rinçage oublié. Retour au repos.");
       state.currentBecher = 4;
       state.rinsedSinceLastSolution = false;
-      state.calibrated7 = false;
-      state.calibrated4 = false;
-      state.calibrationStep = 0;
       state.currentReading = null;
 
       attachElectrodeToBecher(4);
       updateElectrodeStatus();
       updateDisplay();
+
+      extraStatus.textContent="Rinçage oublié. Cliquez sur Rinçage avant de changer de solution.";
     }
 
     function canMoveToBecher(target) {
@@ -994,81 +761,45 @@
       return true;
     }
 
-    function computeTruePh() {
-      const b = state.currentBecher;
-      if (b == null) return null;
 
-      // Partie A : étalonnage, valeurs fixes des tampons
-      if (state.part === "A") {
-        if (b === 1) return 7.0;
-        if (b === 2) return 4.0;
-        return null;
-      }
-
-      // Parties T1 / T2 : pH donné par le modèle de titrage,
-      // uniquement si l'électrode est dans le bécher 1 (solution à titrer)
-      if ((state.part === "T1" || state.part === "T2") && b === 1) {
-        return computeTitrationPh();
-      }
-
-      // Sinon : rien de pertinent à mesurer
-      return null;
+    const byId=id=>document.getElementById(id);
+    function tick(){
+      const d=new Date();
+      byId('clock').textContent=d.toTimeString().slice(0,5)+"    "+d.toLocaleDateString("en-US",{month:"2-digit",day:"2-digit",year:"numeric"});
     }
-
-    function computeReading(truePh) {
-      if (!state.poweredOn || truePh == null || !isFinite(truePh)) return null;
-
-      if (state.part === "A") {
-        // En mode étalonnage, la lecture dépend du réglage des potars
-        let offset = 0;
-
-        if (state.currentBecher === 1) {
-          // Réglage pH 7 : variation d'environ ±1 unité sur toute la course
-          offset = (state.knob7Angle / KNOB_MAX) * 1.0;
-        } else if (state.currentBecher === 2) {
-          // Réglage pH 4 : même principe
-          offset = (state.knob4Angle / KNOB_MAX) * 1.0;
-        }
-
-        return truePh + offset;
-      }
-
-      // En titrage : petite fluctuation pour faire "vrai"
-      const noise = (Math.random() - 0.5) * 0.05;
-      return truePh + noise;
+    tick();setInterval(tick,10000);
+    const device=byId('device'), marker=byId('marker');
+    function zoom(){device.classList.toggle('zoomed')}
+    byId('zoom').onclick=zoom;
+    byId('zoom').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();zoom()}};
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')device.classList.remove('zoomed')});
+    let pending;
+    function updateDisplay(){
+      clearTimeout(pending);
+      device.classList.toggle("off",!state.poweredOn);
+      powerBtn.setAttribute("aria-pressed",state.poweredOn);
+      const b=state.currentBecher;
+      const ready=state.poweredOn && b===1;
+      state.currentReading=null;
+      digitalValue.textContent="---";
+      byId('mv').textContent="--- mV";
+      marker.setAttribute("visibility","hidden");
+      digitalStatus.textContent="En attente";
+      extraStatus.textContent=!state.poweredOn?"Allumez le pH-mètre avec la touche ⏻.":b===4?"Cliquez sur Rinçage, puis sur Solution à titrer.":b===3?"Électrode rincée. Choisissez la solution à titrer ou le repos.":"Ajoutez la solution titrante. Pour changer de titrage, passez par Rinçage puis Repos.";
+      if(!ready)return;
+      const ph=computeTitrationPh();
+      if(!Number.isFinite(ph))return;
+      digitalStatus.textContent="Mesure en cours…";
+      // Potentiel simulé, pente de Nernst à 19,2 °C et référence observée dans le film.
+      byId('mv').textContent=(214.6+(3.51-ph)*58.01).toFixed(1)+" mV";
+      marker.setAttribute("x",Math.min(634,Math.max(2,ph*640/14))-2);
+      marker.setAttribute("visibility","visible");
+      pending=setTimeout(()=>{
+        state.currentReading=ph;
+        digitalValue.textContent=ph.toFixed(2);
+        digitalStatus.textContent="Mesure stable";
+      },750);
     }
-
-    function updateDisplay() {
-      const truePh = computeTruePh();
-      const reading = computeReading(truePh);
-      state.currentReading = reading;
-
-      digitalValue.textContent = formatPh(reading);
-
-      if (!state.poweredOn) {
-        digitalStatus.textContent = "Éteint";
-      } else if (state.part === "A") {
-        if (!state.calibrated7 && !state.calibrated4) {
-          digitalStatus.textContent = "Non calibré";
-        } else if (state.calibrated7 && !state.calibrated4) {
-          digitalStatus.textContent = "Calibré sur pH 7";
-        } else {
-          digitalStatus.textContent = "Calibré (pH 7 & 4)";
-        }
-      } else if (state.part === "T1") {
-        digitalStatus.textContent = "Titrage AF / BF";
-      } else if (state.part === "T2") {
-        digitalStatus.textContent = "Titrage BF / AF";
-      }
-
-      ledCal.classList.remove("on", "warn");
-      if (state.calibrated7 && state.calibrated4) {
-        ledCal.classList.add("on");
-      } else if (state.calibrated7) {
-        ledCal.classList.add("warn");
-      }
-    }
-
     function randomAnalyteConc() {
       const c = 0.08 + Math.random() * 0.04;
       return parseFloat(c.toFixed(4));
@@ -1093,7 +824,7 @@
           return -log10(H);
         }
 
-        if (nB < nA0) {
+        if (nB < nA0 - 1e-12) {
           const H = (nA0 - nB) / Vtot;
           return -log10(H);
         } else if (Math.abs(nB - nA0) < 1e-12) {
@@ -1114,7 +845,7 @@
           return 14 - pOH;
         }
 
-        if (nA < nB0) {
+        if (nA < nB0 - 1e-12) {
           const OH = (nB0 - nA) / Vtot;
           const pOH = -log10(OH);
           return 14 - pOH;
@@ -1195,8 +926,6 @@
       t.addedVolume += delta_mL;
 
       const truePh = computeTitrationPh();
-      const reading = computeReading(truePh);
-      state.currentReading = reading;
 
       if (truePh != null && isFinite(truePh)) {
         t.points.push({ V: t.addedVolume, pH: truePh });
@@ -1247,7 +976,7 @@
 
     /* --- Sigmoïde théorique (échantillonnage) --- */
     function getSigmoidSamples(maxV) {
-      const N = 200;
+      const N=800;
       const samples = [];
       for (let i = 0; i <= N; i++) {
         const V = (maxV * i) / N;
@@ -1256,7 +985,14 @@
           samples.push({ V, pH: ph });
         }
       }
-      return samples;
+      const t=state.titration;
+      for(const e of [t.Veq]){
+        for(let i=-50;i<=50;i++){
+          const V=e+t.Veq*i/5000;
+          samples.push({V,pH:computePhAtVolume(V)});
+        }
+      }
+      return samples.sort((a,b)=>a.V-b.V);
     }
 
     /* --- Rendu des graphes --- */
@@ -1276,7 +1012,7 @@
         10,
         ...t.points.map(p => p.V),
         t.addedVolume,
-        (t.Veq || 0) * 1.2
+        (t.Veq || 0) * 1.4
       );
       const maxPh = 14;
       const minPh = 0;
@@ -1368,55 +1104,32 @@
 
           // Construction des tangentes parallèles comme sur le schéma d'exemple
           if (eqC.showTangents && t.Veq != null) {
-            // Calcul des pentes par dérivation numérique sur la sigmoïde
-            const left = [];
-            const right = [];
-            for (let i = 1; i < curvePts.length - 1; i++) {
-              const pPrev = curvePts[i - 1];
-              const p = curvePts[i];
-              const pNext = curvePts[i + 1];
-              const dV = pNext.V - pPrev.V;
-              if (dV <= 0) continue;
-              const m = (pNext.pH - pPrev.pH) / dV; // dpH/dV
-              if (!isFinite(m)) continue;
-              if (p.V < t.Veq) left.push({ V: p.V, pH: p.pH, slope: m });
-              else if (p.V > t.Veq) right.push({ V: p.V, pH: p.pH, slope: m });
-            }
-
-            if (left.length && right.length) {
-              // On cherche une paire de points (un avant Veq, un après Veq) où les pentes sont presque égales
-              let bestL = null;
-              let bestR = null;
-              let bestScore = Infinity;
-              let bestSlopeMag = -Infinity;
-
-              for (const L of left) {
-                for (const R of right) {
-                  const diff = Math.abs(L.slope - R.slope);
-                  const avgMag = (Math.abs(L.slope) + Math.abs(R.slope)) / 2;
-                  if (
-                    diff < bestScore - 1e-6 ||
-                    (Math.abs(diff - bestScore) < 1e-6 && avgMag > bestSlopeMag)
-                  ) {
-                    bestScore = diff;
-                    bestSlopeMag = avgMag;
-                    bestL = L;
-                    bestR = R;
-                  }
-                }
+            const e=t.Veq, unit=t.Veq;
+            const sign=t.mode==='BFSA'?-1:1;
+            const m=sign*6/unit;
+            // Les extrema de pH(V) − mV donnent deux contacts de pente m.
+            function shoulder(side){
+              let lo=0.001, hi=0.32;
+              function score(d){
+                const V=e+side*d*unit;
+                return side*sign*(computePhAtVolume(V)-m*V);
               }
+              for(let i=0;i<34;i++){
+                const a=(2*lo+hi)/3,b=(lo+2*hi)/3;
+                if(score(a)>score(b)) hi=b; else lo=a;
+              }
+              const V=e+side*unit*(lo+hi)/2;
+              return {V,pH:computePhAtVolume(V)};
+            }
+            const bestL=shoulder(-1),bestR=shoulder(1);
+            const Vstart=e-.36*unit,Vend=e+.36*unit;
+            
 
-              if (bestL && bestR) {
-                // Pente commune pour garantir le parallélisme
-                const m = (bestL.slope + bestR.slope) / 2;
-
-                const Vstart = 0;
-                const Vend = maxV;
                 let b1 = null;
                 let b2 = null;
 
                 function addTangentAtPoint(pt, isFirst) {
-                  const b = pt.pH - m * pt.V; // ordonnée à l'origine (pH à V=0)
+                  const b = pt.pH - m * pt.V;
                   if (isFirst) b1 = b;
                   else b2 = b;
 
@@ -1432,13 +1145,14 @@
                   line.setAttribute("stroke-width", "1.6");
                   line.setAttribute("stroke-dasharray", "4 3");
                   svg.appendChild(line);
+                  const dot=document.createElementNS(ns,'circle');
+                  dot.setAttribute('cx',xScale(pt.V));dot.setAttribute('cy',yScale(pt.pH));
+                  dot.setAttribute('r',4);dot.setAttribute('fill','#ef4444');svg.appendChild(dot);
                 }
 
-                // Tangente A (avant Veq) et tangente B (après Veq), parallèles entre elles
                 addTangentAtPoint(bestL, true);
                 addTangentAtPoint(bestR, false);
 
-                // 3e tangente équidistante des deux premières
                 if (eqC.showMidTangent && b1 != null && b2 != null) {
                   const bMid = (b1 + b2) / 2;
                   const pHstartMid = m * Vstart + bMid;
@@ -1455,8 +1169,8 @@
                   svg.appendChild(midLine);
                 }
               }
-            }
-          }
+
+
         }
       } else if (!fullscreen) {
         // Petit graphe : seulement la courbe expérimentale
@@ -1670,6 +1384,8 @@ svg.appendChild(labelBaxis);
     }
 
     function attachElectrodeToBecher(n) {
+
+      bechers.forEach(b=>b.classList.toggle("active",Number(b.dataset.becher)===n));
       const targetGraphic = document.querySelector(
         '.beaker[data-becher="' + n + '"] .beaker-graphic'
       );
@@ -1685,236 +1401,34 @@ svg.appendChild(labelBaxis);
       state.currentBecher = n;
       attachElectrodeToBecher(n);
 
-      if (n === 3) {
-        state.rinsedSinceLastSolution = true;
-        log("Électrode rincée dans le Bécher 3 (eau distillée).");
-      } else {
-        if (previous === 3 && previous != null) {
-          log("Électrode passée du Bécher 3 (rinçage) au Bécher " + n + ".");
-        } else if (previous == null) {
-          log("Électrode plongée dans le Bécher " + n + ".");
-        } else {
-          log("Électrode déplacée vers le Bécher " + n + ".");
-        }
-        state.rinsedSinceLastSolution = false;
-      }
 
-      bechers.forEach(b => {
-        const id = parseInt(b.dataset.becher, 10);
-        b.classList.toggle("active", id === n);
-      });
-
-      updateElectrodeStatus();
+      state.rinsedSinceLastSolution=n===3;
+      log({1:"Électrode dans la solution à titrer.",3:"Électrode rincée à l’eau distillée.",4:"Électrode au repos."}[n]);
       updateDisplay();
     }
-
-    function updateElectrodeStatus() {
-      let text = "";
-      if (state.currentBecher === 1) {
-        if (state.part === "A") {
-          text = "Électrode dans le Bécher 1 (tampon pH 7)";
-        } else {
-          text = "Électrode dans le Bécher 1 (solution à titrer)";
-        }
-      } else if (state.currentBecher === 2) {
-        if (state.part === "A") {
-          text = "Électrode dans le Bécher 2 (tampon pH 4)";
-        } else {
-          text = "Électrode dans le Bécher 2 (non utilisé dans cet onglet)";
-        }
-      } else if (state.currentBecher === 3) {
-        text = "Électrode dans le Bécher 3 (rinçage)";
-      } else if (state.currentBecher === 4) {
-        text = "Électrode dans le Bécher 4 (repos)";
-      }
-      electrodeStatus.innerHTML = "Électrode : <strong>" + text + "</strong>";
+    function updatePartUI(){
+      const acid=state.part==="T1";
+      tab2.classList.toggle("active",acid);
+      tab3.classList.toggle("active",!acid);
+      b1Title.textContent="Solution à titrer";
+      b1Subtitle.textContent=acid?"Acide fort":"Base forte";
+      b3Title.textContent="Rinçage";
+      b3Subtitle.textContent="Eau distillée";
+      b4Title.textContent="Repos";
+      b4Subtitle.textContent="KCl";
+      titrationAnalyteLabel.textContent="Solution à titrer · "+b1Subtitle.textContent;
+      titrantLabel.textContent="Solution titrante · "+(acid?"Base forte":"Acide fort");
+      titrationControls.style.display=titrationPlotCard.style.display=titrationTableCard.style.display="block";
+      state.titration.analyteFormula=state.titration.titrantFormula="";
+      resetTitrationState();
     }
-
-    function updatePartUI() {
-      [tab1, tab2, tab3].forEach(btn => btn.classList.remove("active"));
-      if (state.part === "A") tab1.classList.add("active");
-      if (state.part === "T1") tab2.classList.add("active");
-      if (state.part === "T2") tab3.classList.add("active");
-
-      if (state.part === "A") {
-        becher2Div.style.display = "";
-        becher1Div.classList.add("beaker-color-green");
-        becher2Div.classList.add("beaker-color-pink");
-
-        partDescription.innerHTML =
-          "<strong>Onglet 1 :</strong> calibration du pH-mètre avec les tampons pH 7 et pH 4.";
-        b1Title.textContent = "Bécher 1 – Tampon pH 7";
-        b1Subtitle.textContent = "Solution tampon pH 7,0";
-        b2Title.textContent = "Bécher 2 – Tampon pH 4";
-        b2Subtitle.textContent = "Solution tampon pH 4,0";
-        b3Title.textContent = "Bécher 3 – Rinçage";
-        b3Subtitle.textContent = "Eau distillée";
-        b4Title.textContent = "Bécher 4 – Repos";
-        b4Subtitle.textContent = "";
-
-        titrationControls.style.display = "none";
-        titrationPlotCard.style.display = "none";
-        titrationTableCard.style.display = "none";
-        extraStatus.textContent =
-          "Utilise les boutons/knobs pH 7 puis pH 4 pour calibrer.";
-      } else {
-        becher1Div.classList.remove("beaker-color-green");
-        becher2Div.classList.remove("beaker-color-pink");
-        becher2Div.style.display = "none";
-
-        if (state.currentBecher === 2) {
-          state.currentBecher = 4;
-          attachElectrodeToBecher(4);
-        }
-
-        titrationControls.style.display = "block";
-        titrationPlotCard.style.display = "block";
-        titrationTableCard.style.display = "block";
-
-        if (state.part === "T1") {
-          partDescription.innerHTML =
-            "<strong>Onglet 2 :</strong> titrage d’un acide fort par une base forte.";
-          b1Title.textContent = "Bécher 1 – Solution à titrer";
-          b1Subtitle.textContent = "Acide fort (par ex. HCl)";
-          b2Title.textContent = "";
-          b2Subtitle.textContent = "";
-          b3Title.textContent = "Bécher 3 – Rinçage";
-          b3Subtitle.textContent = "Eau distillée";
-          b4Title.textContent = "Bécher 4 – Repos";
-          b4Subtitle.textContent = "";
-
-          titrationAnalyteLabel.textContent = "Solution à titrer : acide fort";
-          titrantLabel.textContent = "Solution titrante : base forte";
-
-          resetTitrationState();
-
-          extraStatus.textContent =
-            "Place l’électrode dans le Bécher 1, puis ajoute des volumes de base forte (0,10 mol·L⁻¹).";
-        } else if (state.part === "T2") {
-          partDescription.innerHTML =
-            "<strong>Onglet 3 :</strong> titrage d’une base forte par un acide fort.";
-          b1Title.textContent = "Bécher 1 – Solution à titrer";
-          b1Subtitle.textContent = "Base forte (par ex. NaOH)";
-          b2Title.textContent = "";
-          b2Subtitle.textContent = "";
-          b3Title.textContent = "Bécher 3 – Rinçage";
-          b3Subtitle.textContent = "Eau distillée";
-          b4Title.textContent = "Bécher 4 – Repos";
-          b4Subtitle.textContent = "";
-
-          titrationAnalyteLabel.textContent = "Solution à titrer : base forte";
-          titrantLabel.textContent = "Solution titrante : acide fort";
-
-          resetTitrationState();
-
-          extraStatus.textContent =
-            "Place l’électrode dans le Bécher 1, puis ajoute des volumes d’acide fort (0,10 mol·L⁻¹).";
-        }
-      }
-
-      updateElectrodeStatus();
-      updateDisplay();
-    }
-
     function togglePower() {
       state.poweredOn = !state.poweredOn;
-      powerBtn.classList.toggle("off", !state.poweredOn);
-      ledPower.classList.toggle("on", state.poweredOn);
       log(state.poweredOn ? "pH-mètre allumé." : "pH-mètre éteint.");
       updateDisplay();
     }
 
-    function updateStirrers(on1, on2) {
-      stirrers.forEach(s => {
-        const id = s.dataset.stirrer;
-        const on = id === "1" ? on1 : on2;
-        s.classList.toggle("on", on && state.poweredOn);
-      });
-    }
-
-    function setKnobAngle(el, angle) {
-      el.style.transform = "rotate(" + angle + "deg)";
-    }
-
-    function makeKnobInteractive(el, type) {
-      let isDragging = false;
-      let pointerId = null;
-      let center = { x: 0, y: 0 };
-
-      el.addEventListener("pointerdown", e => {
-        isDragging = true;
-        pointerId = e.pointerId;
-        el.setPointerCapture(pointerId);
-        const rect = el.getBoundingClientRect();
-        center = {
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2
-        };
-        e.preventDefault();
-      });
-
-      el.addEventListener("pointermove", e => {
-        if (!isDragging || e.pointerId !== pointerId) return;
-        const dx = e.clientX - center.x;
-        const dy = e.clientY - center.y;
-        let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-        if (angle < -180) angle += 360;
-        if (angle > 180) angle -= 360;
-        angle = Math.max(KNOB_MIN, Math.min(KNOB_MAX, angle));
-
-        if (type === "7") state.knob7Angle = angle;
-        else state.knob4Angle = angle;
-
-        setKnobAngle(el, angle);
-
-        // Mise à jour immédiate de l’affichage pendant le réglage
-        updateDisplay();
-      });
-
-      el.addEventListener("pointerup", e => {
-        if (!isDragging || e.pointerId !== pointerId) return;
-        isDragging = false;
-        el.releasePointerCapture(pointerId);
-
-        if (!state.poweredOn) {
-          log("Impossible de calibrer : pH-mètre éteint.");
-          return;
-        }
-
-        if (state.part !== "A") {
-          log("Calibration uniquement en onglet 1 (pH-mètre).");
-          return;
-        }
-
-        if (type === "7") {
-          if (state.currentBecher !== 1) {
-            log("Pour régler pH 7, mets l’électrode dans le Bécher 1 (tampon pH 7).");
-            return;
-          }
-          state.calibrated7 = true;
-          state.calibrated4 = false;
-          state.calibrationStep = 1;
-          log("Calibration : réglage sur pH 7,0.");
-        } else {
-          if (!state.calibrated7) {
-            log("Il faut d’abord régler sur pH 7, puis pH 4.");
-            return;
-          }
-          if (state.currentBecher !== 2) {
-            log("Pour régler pH 4, mets l’électrode dans le Bécher 2 (tampon pH 4).");
-            return;
-          }
-          state.calibrated4 = true;
-          state.calibrationStep = 3;
-          log("Calibration : réglage sur pH 4,0. Calibration complète.");
-        }
-
-        updateDisplay();
-      });
-    }
-
     function openFullscreen() {
-      if (state.part === "A") return;
       fullscreenOverlay.style.display = "flex";
       const hasPoints = state.titration.points.length >= 1;
 
@@ -2020,85 +1534,37 @@ svg.appendChild(labelBaxis);
       drawFullscreenPlot();
     }
 
-    function randomKnobAngle() {
-      let angle;
-      do {
-        angle = KNOB_MIN + Math.random() * (KNOB_MAX - KNOB_MIN);
-      } while (Math.abs(angle) < 15);
-      return angle;
-    }
-
     function init() {
       state.currentBecher = 4;
       attachElectrodeToBecher(4);
 
-      // Positions de départ aléatoires pour forcer le réglage (jamais à midi)
-      state.knob7Angle = randomKnobAngle();
-      state.knob4Angle = randomKnobAngle();
-      setKnobAngle(knob7, state.knob7Angle);
-      setKnobAngle(knob4, state.knob4Angle);
-      makeKnobInteractive(knob7, "7");
-      makeKnobInteractive(knob4, "4");
-
       let stir1On = false;
-      let stir2On = false;
       stir1Btn.addEventListener("click", () => {
         stir1On = !stir1On;
-        stir1Btn.textContent = "Agitateur 1 : " + (stir1On ? "ON" : "OFF");
+        stir1Btn.textContent = "Agitateur : " + (stir1On ? "ON" : "OFF");
         stir1Btn.classList.toggle("btn-primary", stir1On);
-        updateStirrers(stir1On, stir2On);
-      });
-      stir2Btn.addEventListener("click", () => {
-        stir2On = !stir2On;
-        stir2Btn.textContent = "Agitateur 2 : " + (stir2On ? "ON" : "OFF");
-        stir2Btn.classList.toggle("btn-primary", stir2On);
-        updateStirrers(stir1On, stir2On);
-      });
 
+        stirrers.forEach(s=>s.classList.toggle("on",stir1On));
+      });
       powerBtn.addEventListener("click", togglePower);
 
       bechers.forEach(b => {
-        b.addEventListener("click", () => {
-          const n = parseInt(b.dataset.becher, 10);
-          if (state.part !== "A" && n === 2) {
-            return;
-          }
-          moveElectrodeToBecher(n);
-        });
-      });
 
-      tab1.addEventListener("click", () => {
-        state.part = "A";
-        updatePartUI();
-        log("Passage à l’onglet 1 (pH-mètre).");
+        b.tabIndex=0;
+        b.setAttribute("role","button");
+        b.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();b.click()}};
+        b.onclick=()=>moveElectrodeToBecher(Number(b.dataset.becher));
       });
-      tab2.addEventListener("click", () => {
-        if (!isFullyCalibrated()) {
-          log("Onglet 2 verrouillé : commence par calibrer correctement le pH-mètre (pH 7 puis pH 4).");
+      [tab2,tab3].forEach((tab,i)=>tab.onclick=()=>{
+        if(state.part==="T"+(i+1))return;
+        if(state.currentBecher!==4){
+          extraStatus.textContent="Pour changer de titrage, rincez l’électrode puis placez-la au repos.";
           return;
         }
-        if (state.currentBecher !== 4) {
-          log("Pour passer au titrage, mets d’abord l’électrode au repos dans le Bécher 4.");
-          return;
-        }
-        state.part = "T1";
+        state.part="T"+(i+1);
         updatePartUI();
-        log("Passage à l’onglet 2 (titrage AF / BF).");
+        log(tab.textContent);
       });
-      tab3.addEventListener("click", () => {
-        if (!isFullyCalibrated()) {
-          log("Onglet 3 verrouillé : commence par calibrer correctement le pH-mètre (pH 7 puis pH 4).");
-          return;
-        }
-        if (state.currentBecher !== 4) {
-          log("Pour passer au titrage, mets d’abord l’électrode au repos dans le Bécher 4.");
-          return;
-        }
-        state.part = "T2";
-        updatePartUI();
-        log("Passage à l’onglet 3 (titrage BF / AF).");
-      });
-
       analyteFormulaInput.addEventListener("change", () => {
         state.titration.analyteFormula = analyteFormulaInput.value.trim();
       });
@@ -2131,11 +1597,7 @@ svg.appendChild(labelBaxis);
       charPointsBtn.addEventListener("click", toggleCharacteristicPoints);
 
       updatePartUI();
-      log(
-        "Simulation initialisée. Onglet 1 : calibrer le pH-mètre (tampons verts/roses). " +
-        "Onglet 2 : titrage acide fort/base forte. " +
-        "Onglet 3 : titrage base forte/acide fort."
-      );
+      log("pH-mètre prêt. Rincez l’électrode avant la mesure.");
     }
 
     init();
