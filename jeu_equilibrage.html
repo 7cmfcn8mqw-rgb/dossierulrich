@@ -205,6 +205,7 @@ th,td{padding:6px 3px}
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
     <input id="eqInput" style="flex:1" value="Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O"/>
     <button id="load">Charger</button>
+    <button id="nextEq">Autre équation</button>
     <label title="Compte les ions polyatomiques comme unités (et enlève leurs atomes du tableau)">
       <input id="useIons" type="checkbox" checked style="transform:translateY(1px)"/>
       Ions polyatomiques
@@ -302,7 +303,7 @@ function countIonsInFormula(formula){
   }
   // ION nu (heuristique)
   for(const ion of IONS){
-    const reBare = new RegExp("(?<![a-zA-Z])" + ion + "(?![a-zA-Z])", "g");
+    const reBare = new RegExp(ion + "(?![a-z0-9])", "g");
     let m;
     while((m = reBare.exec(formula)) !== null){
       const idx = m.index;
@@ -509,7 +510,7 @@ function update(){
 
   prettyEq.innerHTML =
     model.left.map(sp=>`${sp.c>1?sp.c:""}${toHTMLFormula(sp.f)}`).join(" + ")
-    + " → " +
+    + (model.right.some(sp=>sp.f==="Mg²⁺") ? " <span style='display:inline-grid;vertical-align:middle'><small>H₂O</small>→</span> " : " → ") +
     model.right.map(sp=>`${sp.c>1?sp.c:""}${toHTMLFormula(sp.f)}`).join(" + ");
 }
 
@@ -528,7 +529,53 @@ loadBtn.addEventListener("click", load);
 eqInput.addEventListener("keydown", (ev)=>{ if(ev.key==="Enter") load(); });
 useIonsChk.addEventListener("change", update);
 
-load();
+const exercises = [eqInput.defaultValue,
+"Fe + H2O -> Fe3O4 + H2",
+"Mg + H2O -> MgO + H2",
+"N2 + H2 -> NH3",
+"Al + O2 -> Al2O3",
+"BiCl3 + Na2SO4 -> Bi2(SO4)3 + NaCl",
+"Pb(NO3)4 + H3PO4 -> Pb3(PO4)4 + HNO3",
+"H2SO4 + Al(OH)3 -> Al2(SO4)3 + H2O",
+"Mg(OH)2 -> Mg²⁺ + OH⁻",
+"Al(NO3)3 + Na2CO3 -> Al2(CO3)3 + NaNO3",
+"C6H12O6 + O2 -> H2O + CO2",
+"H2S + LiOH -> Li2S + H2O",
+"Na2O + H2O -> NaOH",
+"Fe2O3 + H2O -> Fe(OH)3",
+"AgNO3 + CaCl2 -> AgCl + Ca(NO3)2",
+"KBr + Pb(NO3)2 -> PbBr2 + KNO3",
+"Pb(NO3)2 + KI -> PbI2 + KNO3",
+"Na2SO4 + BaCl2 -> NaCl + BaSO4",
+"Al2(SO4)3 + BaCl2 -> AlCl3 + BaSO4",
+"Fe2(SO4)3 + Ba(NO3)2 -> Fe(NO3)3 + BaSO4",
+"CaCl2 + Na2CO3 -> CaCO3 + NaCl",
+"AgNO3 + K2CO3 -> Ag2CO3 + KNO3",
+"(NH4)2CO3 + CaCl2 -> NH4Cl + CaCO3",
+"CaCl2 + Na3PO4 -> Ca3(PO4)2 + NaCl",
+"Mg(NO3)2 + K3PO4 -> Mg3(PO4)2 + KNO3",
+"AgNO3 + Na3PO4 -> Ag3PO4 + NaNO3",
+"ZnSO4 + Na3PO4 -> Zn3(PO4)2 + Na2SO4",
+"FeCl3 + NaOH -> Fe(OH)3 + NaCl",
+"Cu(NO3)2 + KOH -> Cu(OH)2 + KNO3",
+"Al2(SO4)3 + NaOH -> Al(OH)3 + Na2SO4",
+"MgCl2 + KOH -> Mg(OH)2 + KCl",
+"(NH4)2SO4 + BaCl2 -> NH4Cl + BaSO4",
+"(NH4)3PO4 + Ca(NO3)2 -> Ca3(PO4)2 + NH4NO3",
+"NaOH + H2SO4 -> Na2SO4 + H2O"];
+let remaining=[];
+function nextExercise(){
+  try { remaining=JSON.parse(sessionStorage.getItem("equilibrage34")) || remaining; } catch {}
+  if(!Array.isArray(remaining)||!remaining.length||!remaining.every(x=>exercises.includes(x))) remaining=exercises.slice();
+  const previous=eqInput.value;
+  let i=Math.floor(Math.random()*remaining.length);
+  if(model.left.length && remaining.length>1 && remaining[i]===previous) i=(i+1)%remaining.length;
+  eqInput.value=remaining.splice(i,1)[0];
+  try {sessionStorage.setItem("equilibrage34",JSON.stringify(remaining))} catch {}
+  load();
+}
+document.getElementById("nextEq").onclick=nextExercise;
+nextExercise();
 </script>
 </body>
 </html>
