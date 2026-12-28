@@ -216,7 +216,9 @@ th,td{padding:6px 3px}
 
   <div id="equation" class="eq-columns"></div>
 
-  <!-- Texte “Flèches …” supprimé comme demandé -->
+  <div style="text-align:center;margin-top:20px">
+<button id="verify" style="padding:12px 36px;font-size:18px">Vérifier</button>
+<div role="status" id="result" style="margin-top:12px;font-weight:bold;font-size:18px"></div></div>
 </section>
 
 <aside class="card">
@@ -426,7 +428,34 @@ function render(){
   update();
 }
 
+const result=document.querySelector("#result"), verify=document.querySelector("#verify");
+function resetCheck(){result.textContent="";}
+eqInput.addEventListener("input",()=>{resetCheck();verify.disabled=true;});
+function pgcd(a,b){
+  while(b) [a,b]=[b,a%b];
+  return a;
+}
+verify.onclick=()=>{
+  if([...eqDiv.querySelectorAll("input")].some(i=>!Number.isSafeInteger(i.valueAsNumber)||i.valueAsNumber<1)){
+    result.className="bad";
+    result.textContent="Choisis un nombre entier supérieur à zéro pour chaque coefficient.";
+    return;
+  }
+  const ok=countsBody.rows.length>0 && !countsBody.querySelector(".bad");
+  if(ok){
+    const coefficients=[...eqDiv.querySelectorAll("input")].map(i=>i.valueAsNumber);
+    const facteur=coefficients.reduce(pgcd);
+    if(facteur>1){
+      result.className="bad";
+      result.textContent="L’équation est équilibrée, mais les coefficients sont "+facteur+" fois trop grands. Divise tous les coefficients par "+facteur+" pour obtenir les plus petits entiers possibles.";
+      return;
+    }
+  }
+  result.className=ok?"good":"bad";
+  result.textContent=ok?"✓ Bravo ! L’équation est équilibrée avec les plus petits coefficients entiers possibles.":"Pas encore ! Regarde les lignes marquées ✘ dans le tableau et réessaie.";
+};
 function update(){
+  resetCheck();
   const useIons = useIonsChk.checked;
   countsHint.textContent = useIons ? "Atomes + ions (sans doublons)" : "Atomes uniquement";
 
@@ -484,11 +513,11 @@ function update(){
     model.right.map(sp=>`${sp.c>1?sp.c:""}${toHTMLFormula(sp.f)}`).join(" + ");
 }
 
-function load(){
+function load(){ resetCheck();verify.disabled=true;
   try{
     errBox.style.display = "none";
     model = parseEquation(eqInput.value);
-    render();
+    render();verify.disabled=false;
   }catch(e){
     errBox.style.display = "block";
     errBox.textContent = e.message || String(e);
