@@ -130,7 +130,7 @@ th{background:#e2efe9}
   padding:2px 6px;
   background: #eff7f3;
 }
-</style>
+main.noCounts{grid-template-columns:1fr} #countsPanel[hidden]{display:none}</style>
 <style>
 /* Added by script: small top-left home button */
 .home-btn{
@@ -181,14 +181,14 @@ main{padding:6px 10px}
 th,td{padding:6px 3px}
 .species{flex-wrap:wrap}
 }
-</style>
+main.noCounts{grid-template-columns:1fr} #countsPanel[hidden]{display:none}</style>
 </head>
 
 <body>
 <a href="https://7cmfcn8mqw-rgb.github.io/dossierulrich/" class="home-btn" aria-label="Retour au menu principal" title="Menu">⟵</a>
 
 <div class="version-banner">
-  <div class="v">Version 1.1</div>
+  <div class="v">Version 2.1</div>
   <div class="s">S. Ulrich — ECG Henry-Dunant</div>
 </div>
 
@@ -206,6 +206,7 @@ th,td{padding:6px 3px}
     <input id="eqInput" style="flex:1" value="Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O"/>
     <button id="load">Charger</button>
     <button id="nextEq">Autre équation</button>
+    <button type="button" id="toggleCounts" aria-controls="countsPanel" aria-expanded="true">Masquer le comptage</button>
     <label title="Compte les ions polyatomiques comme unités (et enlève leurs atomes du tableau)">
       <input id="useIons" type="checkbox" checked style="transform:translateY(1px)"/>
       Ions polyatomiques
@@ -222,7 +223,7 @@ th,td{padding:6px 3px}
 <div role="status" id="result" style="margin-top:12px;font-weight:bold;font-size:18px"></div></div>
 </section>
 
-<aside class="card">
+<aside id="countsPanel" class="card">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <h3 style="margin:0">Comptage</h3>
     <div class="muted" id="countsHint">Atomes + ions (sans doublons)</div>
@@ -577,5 +578,13 @@ function nextExercise(){
 document.getElementById("nextEq").onclick=nextExercise;
 nextExercise();
 </script>
-</body>
+<script>
+document.getElementById('toggleCounts').addEventListener('click', function(){
+  const panel = document.getElementById('countsPanel');
+  panel.hidden = !panel.hidden;
+  panel.parentElement.classList.toggle('noCounts',panel.hidden);
+  this.setAttribute('aria-expanded',String(!panel.hidden));
+  this.textContent = panel.hidden ? 'Afficher le comptage' : 'Masquer le comptage';
+});
+</script></body>
 </html>
