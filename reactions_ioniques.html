@@ -570,6 +570,8 @@ font-size:11px;padding:7px 10px}
     <span id="ok4" class="tick hidden">✓</span>
     <span id="bad4" class="cross hidden">✗</span>
     <button id="btnCheckBal" class="smallBtn">Vérifier l’équilibrage</button>
+    <button type="button" id="btnHint" class="smallBtn">Un indice</button>
+    <div id="balanceHint" role="status" class="ruleBox hidden" style="flex-basis:100%;font-size:16px;line-height:1.45;background:#edf5eb;color:#244433"></div>
     <div id="balMsg" class="ruleBox hidden">
       Pas équilibré : compare le nombre d’atomes de chaque élément à gauche et à droite, puis ajuste les coefficients.
     </div>
@@ -912,6 +914,10 @@ function showStep3Choices(){
 function coefSelect(id){
   const s=document.createElement("select");
   s.className="coefSel";
+  s.addEventListener("change",()=>{
+    clearHint();
+    for(const id of ["bad4","balMsg"]) document.getElementById(id).classList.add("hidden");
+  });
   s.id=id;
 
   // ✅ 1 par défaut (modifiable)
@@ -984,6 +990,7 @@ function showIonMenus(){
 }
 
 function showStep4(){
+  restartHints();
   document.getElementById("step4").classList.remove("hidden");
   fadeOutIonMenus();
   document.getElementById("ok4").classList.add("hidden");
@@ -1049,7 +1056,50 @@ function equalMaps(a,b){
   for(const k of keys){ if((a[k]||0)!==(b[k]||0)) return false; }
   return true;
 }
+const hintBox=document.getElementById("balanceHint");
+const hintButton=document.getElementById("btnHint");
+const seenHints=new Set();
+function clearHint(){
+  hintBox.classList.add("hidden");
+  hintBox.textContent="";
+}
+function restartHints(){
+  seenHints.clear();
+  clearHint();
+  hintButton.hidden=false;
+}
+function balanceHints(formulas,coeffs){
+  const counts=formulas.map((f,i)=>scaleCounts(parseFormulaCounts(f),coeffs[i]));
+  const L=addMaps(counts[0],counts[1]), R=addMaps(counts[2],counts[3]);
+  const hints=[];
+  function add(key,atom,message){
+    const a=L[atom]||0,b=R[atom]||0;
+    if(a!==b) hints.push([key,message+' Tu en comptes '+a+' à gauche et '+b+' à droite.']);
+  }
+  // Dans ces réactions, chaque N, S ou C représente un groupe conservé.
+  const ions={N:'nitrate (NO₃⁻)',S:'sulfate (SO₄²⁻)',C:'carbonate (CO₃²⁻)'};
+  if(formulas.slice(2).some(f=>f.includes('OH'))) ions.H='hydroxyde (OH⁻)';
+  for(const [atom,name] of Object.entries(ions))
+    add(name,atom,'Équilibre '+(hints.length?'aussi':'en priorité')+' les ions polyatomiques. Ici, compte les ions '+name+' comme des groupes entiers.');
+  for(const [atom,name] of Object.entries({Na:'de sodium',Cu:'de cuivre',Ag:'d’argent',Ca:'de calcium',Ba:'de baryum'}))
+    add(atom,atom,'Pour équilibrer les métaux, compare les nombres d’atomes '+name+' ('+atom+').');
+  add('Cl','Cl','Équilibre les atomes de chlore (Cl).');
+  if(!ions.H) add('H','H','Équilibre les atomes d’hydrogène (H). Pense aux deux H de chaque molécule d’eau.');
+  add('O','O','Pour finir, vérifie les atomes d’oxygène (O), y compris ceux des ions polyatomiques.');
+  if(!hints.length) hints.push(['ok',gcdArray(coeffs)>1?'L’équation est équilibrée. Cherche un diviseur commun aux quatre coefficients pour les réduire.':'L’équation est équilibrée et les coefficients sont les plus petits possibles. Clique sur « Vérifier l’équilibrage ».']);
+  return hints;
+}
+hintButton.onclick=()=>{
+  const hints=balanceHints([r1,r2,PROD1,PROD2],[1,2,3,4].map(i=>Number(document.getElementById('a'+i).value)));
+  if(hints.every(([key])=>seenHints.has(key))) seenHints.clear();
+  const [key,msg]=hints.find(([key])=>!seenHints.has(key));
+  seenHints.add(key);
+  hintBox.textContent=msg;
+  hintBox.classList.remove('hidden');
+};
+
 function checkBalance(){
+  clearHint();
   const a1s=document.getElementById("a1")?.value || "1";
   const a2s=document.getElementById("a2")?.value || "1";
   const a3s=document.getElementById("a3")?.value || "1";
@@ -1087,7 +1137,7 @@ function checkBalance(){
   document.getElementById("bad4").classList.toggle("hidden", ok);
   document.getElementById("balMsg").classList.toggle("hidden", ok);
 
-  if(ok){ finalizeCoefDisplay(); showFinalEquation(); } else { hideFinalEquation(); }
+  if(ok){ hintButton.hidden=true; finalizeCoefDisplay(); showFinalEquation(); } else { hideFinalEquation(); }
 }
 
 
