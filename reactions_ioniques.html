@@ -516,7 +516,16 @@ font-size:11px;padding:7px 10px}
 .final-equation{display:none !important;}
 
 </style>
-</head>
+<style>
+.addedIndex{color:#09623e!important;background:#cce8d3;border-radius:4px;font-weight:900}
+#formationCards{grid-column:5;grid-row:2;display:grid;grid-template-columns:repeat(2, minmax(0, 234px));gap:10px;align-self:start}
+#formationCards:empty{display:none}
+#formationCards article{background:#edf5ec;border:1px solid #abc7ad;border-radius:14px;padding:12px;color:#223e30;font:15px/1.35 system-ui;text-align:left;white-space:normal}
+#formationCards strong{font-size:22px;color:black}
+#formationCards b{display:block;margin:5px 0;color:#165037;font-size:17px}
+#grid .menus-cell{align-self:start}
+@media(max-width:980px){#formationCards{grid-column:1/-1;grid-row:3}}
+</style></head>
 
 <body>
 
@@ -959,6 +968,7 @@ function finalizeCoefDisplay(){
     // fade out the select then replace by text (show only if != 1)
     sel.classList.add("fadeOut");
     window.setTimeout(()=>{
+      if(sel.parentNode!==slot) return;
       slot.innerHTML = "";
       const span = document.createElement("span");
       span.className = "coefText" + (v===1 ? " coefOne" : "");
@@ -990,6 +1000,8 @@ function showIonMenus(){
 }
 
 function showStep4(){
+  document.getElementById("formationCards")?.replaceChildren();
+  document.getElementById("btnCheckBal").disabled=false;
   restartHints();
   document.getElementById("step4").classList.remove("hidden");
   fadeOutIonMenus();
@@ -1099,6 +1111,7 @@ hintButton.onclick=()=>{
 };
 
 function checkBalance(){
+  if(!document.getElementById("a1")) return;
   clearHint();
   const a1s=document.getElementById("a1")?.value || "1";
   const a2s=document.getElementById("a2")?.value || "1";
@@ -1137,7 +1150,7 @@ function checkBalance(){
   document.getElementById("bad4").classList.toggle("hidden", ok);
   document.getElementById("balMsg").classList.toggle("hidden", ok);
 
-  if(ok){ hintButton.hidden=true; finalizeCoefDisplay(); showFinalEquation(); } else { hideFinalEquation(); }
+  if(ok){ document.getElementById("btnCheckBal").disabled=true; hintButton.hidden=true; finalizeCoefDisplay(); showFinalEquation([a1,a2,a3,a4]); } else { hideFinalEquation(); }
 }
 
 
@@ -1152,7 +1165,8 @@ function updateFinalEquationLayout(){
 }
 window.addEventListener("resize", updateFinalEquationLayout);
 
-function showFinalEquation(){
+function showFinalEquation(coeffs){
+  const terms=[r1,r2,PROD1,PROD2].map((f,i)=>coeffs[i]===1?f:coeffs[i]+" "+f);
   const box = document.getElementById("finalEquation");
   if(!box) return;
 
@@ -1163,14 +1177,14 @@ function showFinalEquation(){
     texte = "<b>L’équation équilibrée de la réaction de précipitation est :</b><br>";
     const p1 = (PRECIP === PROD1) ? " ↓" : "";
     const p2 = (PRECIP === PROD2) ? " ↓" : "";
-    equation = `${r1} + ${r2} → ${PROD1}${p1} + ${PROD2}${p2}`;
+    equation = `${terms[0]} + ${terms[1]} → ${terms[2]}${p1} + ${terms[3]}${p2}`;
   }
 
   if(MODE === "neutralisation"){
     texte =
       "<b>L’équation équilibrée de la réaction de neutralisation est :</b><br>" +
       "<i>Un acide et une base forment un sel et de l’eau.</i><br>";
-    equation = `${r1} + ${r2} → ${PROD1} + ${PROD2}`;
+    equation = `${terms[0]} + ${terms[1]} → ${terms[2]} + ${terms[3]}`;
   }
 
   box.innerHTML = texte + indiceHTML(equation);
@@ -1266,9 +1280,30 @@ function setPillFromSelect(role){
   pill.classList.remove("selected","done","wrong");
 }
 
+const formations=[];
+function explainProduct(cat,an){
+  const p=chargeOfCation(cat), m=-chargeOfAnion(an), d=gcd(p,m);
+  const x=m/d,y=p/d;
+  const group=(base,n)=>n===1?indiceHTML(base):
+    indiceHTML(withCount(base,n).slice(0,-String(n).length))+'<sub class="addedIndex">'+n+'</sub>';
+  const water=cat==="H+" && an==="OH-";
+  const formula=water?"H<sub>2</sub>O":group(baseOfCation(cat),x)+group(baseOfAnion(an),y);
+  const ions=(n,label)=>n+" ion"+(n>1?"s":"")+" "+label;
+  let why=water?"Le ₂ compte les deux hydrogènes, l’un de H⁺ et l’autre de OH⁻.":
+    x===1 && y===1?"Les charges se compensent déjà. L’indice 1 ne s’écrit pas.":
+    "Les indices en vert indiquent combien d’ions sont nécessaires pour obtenir une charge totale nulle.";
+  if(!water && (x>1||y>1)) why="En vert, "+(x>1&&y>1?"les indices ajoutés":"l’indice ajouté")+" pour obtenir une charge totale nulle.";
+  if(y>1 && needsParens(baseOfAnion(an))) why+=" Le "+y+" après la parenthèse multiplie tout le groupe "+toSub(baseOfAnion(an))+".";
+  const term=(n,z)=>(n>1?n+" × ":"")+"("+z+")";
+  const card='<article><strong>'+formula+'</strong><div>'+ions(x,formatCation(cat))+' et '+ions(y,formatAnion(an))+'</div><b>'+term(x,"+"+p)+' + '+term(y,"−"+m)+' = 0</b><div>'+why+'</div></article>';
+  return {formula,card};
+}
 function updateProductsDisplay(){
-  const p1 = (PROD1 && PROD1.length) ? formulaToHTML(PROD1) : "…";
-  const p2 = (PROD2 && PROD2.length) ? formulaToHTML(PROD2) : "…";
+  formations.length=step2Order;
+  document.getElementById('formationCards').innerHTML=formations.map(f=>f.card).join('');
+
+  const p1 = (PROD1 && PROD1.length) ? formations[0].formula : "…";
+  const p2 = (PROD2 && PROD2.length) ? formations[1].formula : "…";
   const c1 = (PROD1 && PROD1.length) ? "" : " placeholder";
   const c2 = (PROD2 && PROD2.length) ? "" : " placeholder";
   setTopProducts(
@@ -1355,6 +1390,7 @@ function onPillClick(pillEl){
   const produit = buildNeutralFormula(cationRaw, anionRaw);
 
   // ✅ Règle demandée : 1er croisement -> produit 1, 2e -> produit 2
+  formations[step2Order]=explainProduct(cationRaw,anionRaw);
   if(step2Order===0) PROD1 = produit;
   else PROD2 = produit;
 
@@ -1375,6 +1411,7 @@ function onPillClick(pillEl){
   step2Order += 1;
 
   updateProductsDisplay();
+  if(document.getElementById("lineOverlay")) ensureOverlay();
   clearStep2Selection();
 
   // Quand les 2 croisements sont faits => précipité + bouton suite
@@ -1397,6 +1434,7 @@ function activateStep2Interactive(){
   step2DoneKeys = new Set();
   PROD1=""; PROD2=""; PRECIP="";
   updateProductsDisplay();
+  if(document.getElementById("lineOverlay")) ensureOverlay();
   document.getElementById("step2b").classList.add("hidden");
 
   // Passe les menus en mode pastilles (mais on garde les menus visibles)
@@ -1432,6 +1470,7 @@ function activateStep2Interactive(){
 }
 
 function deactivateStep2Interactive(){
+  document.getElementById("formationCards")?.replaceChildren();
   STEP2_ACTIVE = false;
   clearStep2Selection();
   step2Order = 0;
@@ -1591,6 +1630,7 @@ function render(){
   g.appendChild(m1);
   g.appendChild(document.createElement("div"));
   g.appendChild(m2);
+  g.insertAdjacentHTML("beforeend",'<div id="formationCards" aria-live="polite"></div>');
 
   setTopProducts(""); // rien au départ
 
@@ -1642,6 +1682,7 @@ document.getElementById("btnCheckIons").onclick = checkStep1;
  
 
 document.getElementById("btnTo3").onclick = () => {
+  document.getElementById("formationCards")?.replaceChildren();
   clearOverlay();
 if (typeof fadeOutIonMenus === "function") fadeOutIonMenus();
 if(MODE==="precipitation") showStep3Choices();
