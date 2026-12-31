@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Concentrations (molarité, titre)</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: #f4f5f7;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .app {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 1rem;
+      padding: 1.5rem 2rem 2rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .column {
+      flex: 1 1 280px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .value {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    select, input[type="number"] {
+      padding: 0.35rem 0.5rem;
+      border-radius: 0.5rem;
+      border: 1px solid #ccc;
+      font-size: 0.95rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 1rem;
+      margin: 0.4rem 0 0.7rem;
+      font-size: 0.9rem;
+    }
+
+    button {
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: #2563eb;
+      color: white;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+      margin-left: 0.5rem;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .solution-view {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      border-radius: 1rem;
+      background: #eef2ff;
+    }
+
+    .beaker {width:250px;max-width:100%;position:relative}
+    .beaker svg {display:block;width:100%}
+    #liquid {transition:color .2s}
+    .info-block {
+      width: 100%;
+      font-size: 0.95rem;
+    }
+
+    .info-block h2 {
+      font-size: 1rem;
+      margin: 0 0 0.3rem;
+    }
+
+    .info-block table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .info-block th,
+    .info-block td {
+      text-align: left;
+      padding: 0.25rem 0;
+    }
+
+    .info-block th {
+      width: 45%;
+      color: #4b5563;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.4rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #e5e7eb;
+      color: #374151;
+      margin-left: 0.25rem;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 0.5rem;
+    }
+
+    .warning {
+      font-size: 0.85rem;
+      color: #b91c1c;
+      margin-top: 0.3rem;
+    }
+  
+    .powder {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #c4c4c4;
+      left: 50%;
+      top: -12px;
+      transform: translateX(-50%);
+      opacity: 0.9;
+      animation: fallPowder 0.9s ease-in forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fallPowder {
+      0% {
+        transform: translate(-50%, -20px);
+        opacity: 1;
+      }
+      70% {
+        transform: translate(-50%, 150px);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate(-50%, 160px);
+        opacity: 0;
+      }
+    }
+
+  
+    .version-badge {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 0.35rem 0.8rem;
+      border-radius: 0.75rem;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      z-index: 20;
+      border: 1px solid rgba(148,163,184,0.7);
+    }
+
+  
+    .volume-direction {
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      user-select: none;
+    }
+    .volume-direction.add {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .volume-direction.evap {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+  
+    .volume-direction {
+      opacity: 1;
+      transition: opacity 1s ease;
+    }
+    .volume-direction.hidden {
+      opacity: 0;
+    }
+
+  
+    .delta-arrow {
+      display: inline-block;
+      width: 0.8rem;
+      font-size: 0.7rem;
+      margin-right: 0.2rem;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .delta-arrow.visible {
+      opacity: 1;
+    }
+    .delta-arrow.up {
+      color: #b91c1c; /* rouge */
+    }
+    .delta-arrow.down {
+      color: #1d4ed8; /* bleu */
+    }
+
+  
+    .signature-badge {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.75rem;
+      font-size: 0.8rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      border: 1px solid rgba(148,163,184,0.7);
+      line-height: 1.2;
+      z-index: 50;
+    }
+
+  </style>
+<style>
+.results{flex-grow:1.45}
+.info-block h2{font-size:1.5rem;margin-bottom:1rem}
+.info-block table{font-size:1.1rem}
+.info-block th,.info-block td{padding:.48rem .2rem}
+.info-block td{font-weight:600;color:#1647a5}
+.settings{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1.4rem;border-top:1px solid #ddd;padding-top:1.3rem}
+.settings h2{margin-top:0!important;font-size:1.15rem}
+.settings section{min-width:0}
+.settings button{margin-bottom:.4rem}
+@media(max-width:1260px){body{padding-top:5rem}}
+@media(max-width:920px){.settings{grid-template-columns:1fr}}
+@media(max-width:650px){body{padding-inline:0}.app{padding:1rem}.info-block table{font-size:.94rem}.row{flex-direction:column}.column{flex:auto}}
+</style><style>
+.measure{margin:.75rem 0;padding:.75rem 1rem;border:1.5px solid #98b8ec;background:#f4f8ff;border-radius:14px;color:#1647a5}
+.measure.mass{background:#f3f9f5;border-color:#90b7a2;color:#226047}
+.measure h3{margin:0 0 .25rem;font-size:1.22rem}
+.measure td{color:inherit;font-variant-numeric:tabular-nums}
+.measure th{width:55%}
+.info-block #soluteNameCell{color:#26364a}
+@media(max-width:480px){.measure{padding:.6rem}.measure th{width:50%}}
+</style></head>
+<body>
+  <div class="signature-badge">Version 1.5<br>S. Ulrich<br>ECG Henry-Dunant</div>
+  <div class="version-badge">HyperArc – Version 1.5</div>
+  <div class="app">
+    <h1>Concentrations (molarité, titre)</h1>
+    <p>
+      Ajoute de l’eau dans le bécher, puis du solide en moles ou en grammes.
+      La simulation calcule la molarité C et le titre T.
+      <br><strong>Changer de soluté remet la solution à zéro.</strong>
+    </p>
+
+    <div class="row">
+<div class="column results">        <div class="info-block" style="margin-top:1rem;">
+          <h2>Grandeurs calculées</h2>
+          <table><tr>
+              <th>Soluté</th>
+              <td id="soluteNameCell">NaOH</td>
+            </tr></table><section class="measure mol"><h3>Molarités</h3><table><tr>
+              <th>Total n (moles)</th>
+              <td><span id="nDelta" class="delta-arrow"></span><span id="nTotal">0.000</span> mol</td>
+            </tr><tr>
+              <th>Molarité (C)</th>
+              <td><span id="cDelta" class="delta-arrow"></span><span id="cMol">0.000</span> mol·L⁻¹</td>
+            </tr><tr>
+              <th>Molarité des ions OH⁻</th>
+              <td><span id="ohDelta" class="delta-arrow"></span><span id="cOH">0.000</span> mol·L⁻¹</td>
+            </tr></table></section><section class="measure mass"><h3>Titre massique</h3><table><tr>
+              <th>Total m (masse)</th>
+              <td><span id="mDelta" class="delta-arrow"></span><span id="mTotal">0.000</span> g</td>
+            </tr><tr>
+              <th>Titre (T)</th>
+              <td><span id="tDelta" class="delta-arrow"></span><span id="cMass">0.000</span> g·L⁻¹</td>
+            </tr></table></section>
+
+          <div class="hint" id="equationHint">
+            Dissociation : NaOH(aq) → Na⁺(aq) + OH⁻(aq)
+          </div>
+
+
+        </div>
+</div>      <div class="column">
+        <div class="solution-view">
+          <div class="beaker">
+            <svg viewBox="0 0 250 264" role="img" aria-label="Bécher gradué en millilitres">
+<defs>
+<linearGradient id="glass"><stop offset="0%" stop-color="#24516a" stop-opacity=".55"/><stop offset="2%" stop-color="#ffffff" stop-opacity=".9"/><stop offset="5%" stop-color="#346487" stop-opacity=".32"/><stop offset="9%" stop-color="#ffffff" stop-opacity=".2"/><stop offset="12%" stop-color="#ffffff" stop-opacity=".95"/><stop offset="16%" stop-color="#ffffff" stop-opacity=".54"/><stop offset="17%" stop-color="#ffffff" stop-opacity=".1"/><stop offset="23%" stop-color="#ffffff" stop-opacity=".36"/><stop offset="37%" stop-color="#ffffff" stop-opacity=".02"/><stop offset="68%" stop-color="#6583a3" stop-opacity=".06"/><stop offset="86%" stop-color="#3e6480" stop-opacity=".17"/><stop offset="91%" stop-color="#ffffff" stop-opacity=".55"/><stop offset="94%" stop-color="#ffffff" stop-opacity=".1"/><stop offset="97%" stop-color="#244d67" stop-opacity=".45"/><stop offset="99%" stop-color="#ffffff" stop-opacity=".95"/><stop offset="100%" stop-color="#244d67" stop-opacity=".6"/></linearGradient>
+<linearGradient id="metal"><stop offset="0%" stop-color="#416278" stop-opacity="1"/><stop offset="12%" stop-color="#acc3d3" stop-opacity="1"/><stop offset="23%" stop-color="#ffffff" stop-opacity="1"/><stop offset="47%" stop-color="#668ca6" stop-opacity="1"/><stop offset="76%" stop-color="#d9e7ef" stop-opacity="1"/><stop offset="95%" stop-color="#47687f" stop-opacity="1"/><stop offset="100%" stop-color="#93abbe" stop-opacity="1"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#304e72" stop-opacity=".35"/><stop offset="1" stop-color="#304e72" stop-opacity="0"/></radialGradient>
+<path id="wall" d="M33 23 Q43 31 43 45 L43 222 Q43 236 57 238 C90 245 166 245 197 238 Q209 235 209 223 V32 L213 22"/>
+<path id="lip" d="M40 17 C70 3 208 6 213 21 C217 38 58 39 39 26 Q9 13 18 13 Q25 13 40 17Z"/>
+</defs>
+<ellipse cx="134" cy="241" rx="115" ry="19" fill="url(#shadow)"/>
+<use href="#wall" fill="white" fill-opacity=".32" stroke="#7894aa" stroke-width="2"/>
+<ellipse cx="126" cy="226" rx="81" ry="11" fill="url(#metal)" opacity=".65"/>
+<g id="liquid" fill="currentColor">
+<path id="bodyWater"/>
+<ellipse id="surface" cx="126" rx="79" ry="10" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"/>
+<ellipse id="shine" cx="126" rx="78" ry="9" fill="white" opacity=".33"/>
+</g>
+<use href="#wall" fill="url(#glass)" stroke="url(#metal)" stroke-width="1.6"/>
+<path d="M48 34V222 Q48 232 60 234 M204 32V223 Q204 233 189 235" stroke="white" stroke-width="2" fill="none" opacity=".84"/>
+<path d="M46 226 C50 243 203 243 206 226" fill="none" stroke="url(#metal)" stroke-width="4"/>
+<path d="M55 233 Q128 247 199 233" stroke="white" fill="none" stroke-width="2"/>
+<use href="#lip" fill="#fff" fill-opacity=".28" stroke="url(#metal)" stroke-width="4"/>
+<use href="#lip" fill="none" stroke="white" stroke-width="1.4"/>
+<g text-anchor="end" font-family="Arial,sans-serif" font-size="10" font-weight="bold" fill="#415a70" stroke="#415a70" stroke-width="1.3" opacity=".87" style="filter:drop-shadow(0 1px 0 #ffffffaa)">
+<style>.beaker text{stroke:none}</style>
+<text x="175" y="45">mL</text><path d="M155 225l11 -1"/><path d="M155 216l11 -1"/><path d="M155 207l11 -1"/><path d="M155 198l11 -1"/><path d="M155 189l22 -1"/><text x="150" y="192">500</text><path d="M155 180l11 -1"/><path d="M155 171l11 -1"/><path d="M155 162l11 -1"/><path d="M155 153l11 -1"/><path d="M155 144l22 -1"/><text x="150" y="147">1000</text><path d="M155 135l11 -1"/><path d="M155 126l11 -1"/><path d="M155 117l11 -1"/><path d="M155 108l11 -1"/><path d="M155 99l22 -1"/><text x="150" y="102">1500</text><path d="M155 90l11 -1"/><path d="M155 81l11 -1"/><path d="M155 72l11 -1"/><path d="M155 63l11 -1"/><path d="M155 54l22 -1"/><text x="150" y="57">2000</text></g>
+</svg>
+          </div>
+          <div class="hint" id="visualHint">
+            Ajuste le volume et ajoute du solide pour voir la solution se colorer.
+          </div>
+        </div>
+
+</div></div><div class="settings"><section>        <h2>1. Volume d’eau dans le bécher</h2>
+        <label for="volume">Volume de solution V</label>
+        <div class="value">
+          <span id="volumeLabel">0.50</span> L
+          <span class="badge">0,05 – 2,00 L</span>
+        </div>
+        <input id="volume" type="range" min="0.05" max="2" step="0.01" value="0.50">
+        <div id="volumeDirection" class="volume-direction"></div>
+
+</section><section>        <h2 style="margin-top:1.5rem;">2. Soluté solide</h2>
+        <label for="solute">Choix du soluté</label>
+        <select id="solute">
+          <option value="naoh">Hydroxyde de sodium (NaOH)</option>
+          <option value="mgoh2">Hydroxyde de magnésium (Mg(OH)₂)</option>
+          <option value="aloh3">Hydroxyde d’aluminium (Al(OH)₃)</option>
+        </select>
+
+        <div class="hint">
+          Un changement de soluté remet les quantités à zéro.
+        </div>
+
+</section><section>        <h2 style="margin-top:1.2rem;">3. Ajouter du solide</h2>
+
+        <div class="radio-group">
+          <label>
+            <input type="radio" name="mode" value="mol" checked>
+            en moles (mol)
+          </label>
+          <label>
+            <input type="radio" name="mode" value="g">
+            en masse (g)
+          </label>
+        </div>
+
+        <label for="amountInput">Quantité à ajouter</label>
+        <input id="amountInput" type="number" step="0.001" min="0" value="0.010">
+        <div class="value" id="amountHelper"></div>
+
+        <button id="addSoluteBtn">Ajouter au bécher</button>
+        <button id="resetBtn" class="secondary">Remise à zéro</button>
+
+        <div class="warning" id="messageZone"></div>
+</section>    </div>
+  </div>
+
+  <script>
+    // Molar masses (g/mol), valeurs approximatives
+    const SOLUTES = {
+      naoh: {
+        name: "Hydroxyde de sodium (NaOH)",
+        M: 40.0,
+        color: { r: 0, g: 80, b: 255 } // bleu vif
+      },
+      mgoh2: {
+        name: "Hydroxyde de magnésium (Mg(OH)₂)",
+        M: 58.3,
+        color: { r: 0, g: 200, b: 120 } // vert vif
+      },
+      aloh3: {
+        name: "Hydroxyde d’aluminium (Al(OH)₃)",
+        M: 78.0,
+        color: { r: 255, g: 140, b: 0 } // orangé vif
+      }
+    };
+
+    const volumeSlider = document.getElementById('volume');
+    const volumeLabel = document.getElementById('volumeLabel');
+    const soluteSelect = document.getElementById('solute');
+    const volumeDirection = document.getElementById('volumeDirection');
+    const amountInput = document.getElementById('amountInput');
+    const amountHelper = document.getElementById('amountHelper');
+    const addSoluteBtn = document.getElementById('addSoluteBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const messageZone = document.getElementById('messageZone');
+
+    const liquid = document.getElementById('liquid');
+    const beaker = document.querySelector('.beaker');
+    const visualHint = document.getElementById('visualHint');
+
+    const nTotalSpan = document.getElementById('nTotal');
+    const mTotalSpan = document.getElementById('mTotal');
+    const cMolSpan = document.getElementById('cMol');
+    const cMassSpan = document.getElementById('cMass');
+    const cOHSpan = document.getElementById('cOH');
+    const soluteNameCell = document.getElementById('soluteNameCell');
+    const equationHint = document.getElementById('equationHint');
+
+
+    const arrowTimers = {
+      n: null,
+      m: null,
+      c: null,
+      oh: null,
+      t: null
+    };
+
+    function showDeltaArrow(key, elem, direction) {
+      if (!elem) return;
+      if (direction !== 'up' && direction !== 'down') return;
+
+      elem.classList.remove('up', 'down', 'visible');
+      elem.textContent = direction === 'up' ? '▲' : '▼';
+      elem.classList.add(direction === 'up' ? 'up' : 'down');
+      elem.classList.add('visible');
+
+      if (arrowTimers[key]) {
+        clearTimeout(arrowTimers[key]);
+      }
+      arrowTimers[key] = setTimeout(() => {
+        elem.classList.remove('visible');
+      }, 2000);
+    }
+
+
+    let state = {
+      volumeL: parseFloat(volumeSlider.value),
+      lastVolumeL: parseFloat(volumeSlider.value),
+      hideTimer: null,
+      soluteKey: soluteSelect.value,
+      totalMoles: 0,
+      totalMass: 0
+    };
+
+    function getMode() {
+      const radios = document.querySelectorAll('input[name="mode"]');
+      for (const r of radios) {
+        if (r.checked) return r.value;
+      }
+      return 'mol';
+    }
+
+    function updateAmountHelper() {
+      const mode = getMode();
+      const solute = SOLUTES[state.soluteKey];
+      const val = parseFloat(amountInput.value) || 0;
+
+      if (mode === 'mol') {
+        const mass = val * solute.M;
+        amountHelper.textContent =
+          `≈ ${mass.toFixed(3)} g de solide (M = ${solute.M.toFixed(1)} g·mol⁻¹)`;
+      } else {
+        const moles = val / solute.M;
+        amountHelper.textContent =
+          `≈ ${moles.toFixed(4)} mol de soluté (M = ${solute.M.toFixed(1)} g·mol⁻¹)`;
+      }
+    }
+
+    function updateBeakerAndResults() {
+      const V = state.volumeL;
+      const n = state.totalMoles;
+      const m = state.totalMass;
+      const solute = SOLUTES[state.soluteKey];
+
+      // Valeurs précédentes pour les flèches
+      const prevN = parseFloat(nTotalSpan.textContent);
+      const prevM = parseFloat(mTotalSpan.textContent);
+      const prevC = parseFloat(cMolSpan.textContent);
+      const prevOH = parseFloat(cOHSpan.textContent);
+      const prevT = parseFloat(cMassSpan.textContent);
+
+      // Affichage de base
+      volumeLabel.textContent = V.toFixed(2);
+      soluteNameCell.textContent = solute.name;
+
+      // Mise à jour de l'équation de dissociation
+      if (state.soluteKey === 'naoh') {
+        equationHint.innerHTML = "Dissociation : NaOH(aq) → Na⁺(aq) + OH⁻(aq)";
+      } else if (state.soluteKey === 'mgoh2') {
+        equationHint.innerHTML = "Dissociation : Mg(OH)₂(aq) → Mg²⁺(aq) + 2 OH⁻(aq)";
+      } else if (state.soluteKey === 'aloh3') {
+        equationHint.innerHTML = "Dissociation : Al(OH)₃(aq) → Al³⁺(aq) + 3 OH⁻(aq)";
+      }
+
+      nTotalSpan.textContent = n.toFixed(3);
+      mTotalSpan.textContent = m.toFixed(3);
+
+      // Éviter V = 0
+      let cMol = 0;
+      let cMass = 0;
+
+      if (V > 0) {
+        cMol = n / V; // molarité du soluté
+        cMass = m / V; // titre en g/L
+      }
+
+      cMolSpan.textContent = cMol.toFixed(3);
+      cMassSpan.textContent = cMass.toFixed(3);
+
+      // Molarité des ions OH- selon le soluté
+      let coeff = 1;
+      if (state.soluteKey === 'mgoh2') coeff = 2;
+      if (state.soluteKey === 'aloh3') coeff = 3;
+      const cOH = cMol * coeff;
+      cOHSpan.textContent = cOH.toFixed(3);
+
+      // Mise à jour des flèches d'évolution (comparaison sur les valeurs arrondies affichées)
+      const newN = parseFloat(n.toFixed(3));
+      const newM = parseFloat(m.toFixed(3));
+      const newC = parseFloat(cMol.toFixed(3));
+      const newOH = parseFloat(cOH.toFixed(3));
+      const newT = parseFloat(cMass.toFixed(3));
+
+      if (!isNaN(prevN) && !isNaN(newN) && newN !== prevN) {
+        showDeltaArrow('n', nDelta, newN > prevN ? 'up' : 'down');
+      }
+      if (!isNaN(prevM) && !isNaN(newM) && newM !== prevM) {
+        showDeltaArrow('m', mDelta, newM > prevM ? 'up' : 'down');
+      }
+      if (!isNaN(prevC) && !isNaN(newC) && newC !== prevC) {
+        showDeltaArrow('c', cDelta, newC > prevC ? 'up' : 'down');
+      }
+      if (!isNaN(prevOH) && !isNaN(newOH) && newOH !== prevOH) {
+        showDeltaArrow('oh', ohDelta, newOH > prevOH ? 'up' : 'down');
+      }
+      if (!isNaN(prevT) && !isNaN(newT) && newT !== prevT) {
+        showDeltaArrow('t', tDelta, newT > prevT ? 'up' : 'down');
+      }
+
+      // Mise à jour visuelle du bécher
+      const y = 224 - 90 * V;
+      document.getElementById('bodyWater').setAttribute('d',
+        `M47 ${y} V224 C47 237.333 205 237.333 205 224 V${y} Z`);
+      for (const id of ['surface','shine']) document.getElementById(id).setAttribute('cy',y);
+      beaker.querySelector('svg').setAttribute('aria-label', 'Bécher gradué, ' + Math.round(V*1000) + ' mL');
+
+      // Couleur en fonction de la molarité du soluté
+      const base = solute.color;
+      const maxC = 1.0; // mol·L⁻¹ pour saturation visuelle
+      let k = Math.max(0, Math.min(1, cMol / maxC));
+      // même solution très diluée reste visible (intensité minimale 0.25)
+      k = 0.25 + 0.75 * k;
+
+      const r = Math.round(255 - (255 - base.r) * k);
+      const g = Math.round(255 - (255 - base.g) * k);
+      const b = Math.round(255 - (255 - base.b) * k);
+
+      liquid.style.color = cMol === 0 ? "#bce2f5" : `rgb(${r}, ${g}, ${b})`;
+
+      // Petites phrases qualitatives
+      if (V < 0.10) {
+        visualHint.textContent = "Très peu d’eau dans le bécher : attention à l’interprétation.";
+      } else if (n === 0) {
+        visualHint.textContent = "Le bécher contient uniquement de l’eau (aucun soluté ajouté).";
+      } else {
+        visualHint.textContent = "La couleur représente la concentration de la solution.";
+      }
+
+      if (cMol < 0.01) {
+        
+      } else if (cMol < 0.1) {
+        
+      } else if (cMol < 0.5) {
+        
+      } else if (cMol < 2) {
+        
+      } else {
+        
+      }
+    }
+
+
+    function dropPowder() {
+      // crée quelques petits grains de poudre qui tombent dans le bécher
+      for (let i = 0; i < 5; i++) {
+        const p = document.createElement('div');
+        p.className = 'powder';
+        // léger décalage horizontal aléatoire
+        const offset = (Math.random() - 0.5) * 40; // ±20px
+        p.style.left = `calc(50% + ${offset}px)`;
+        beaker.appendChild(p);
+        p.addEventListener('animationend', () => p.remove());
+      }
+    }
+
+    function addSolute() {
+      messageZone.textContent = "";
+      const val = parseFloat(amountInput.value);
+
+      if (isNaN(val) || val <= 0) {
+        messageZone.textContent = "La quantité ajoutée doit être un nombre strictement positif.";
+        return;
+      }
+
+      const solute = SOLUTES[state.soluteKey];
+      const mode = getMode();
+
+      let deltaN = 0;
+      let deltaM = 0;
+
+      if (mode === 'mol') {
+        deltaN = val;
+        deltaM = val * solute.M;
+      } else {
+        deltaM = val;
+        deltaN = val / solute.M;
+      }
+
+      state.totalMoles += deltaN;
+      state.totalMass += deltaM;
+
+      dropPowder();
+      updateAmountHelper();
+      updateBeakerAndResults();
+    }
+
+    function resetAll() {
+      state.totalMoles = 0;
+      state.totalMass = 0;
+      messageZone.textContent = "";
+      updateBeakerAndResults();
+    }
+
+    // Écouteurs
+    volumeSlider.addEventListener('input', () => {
+      const newV = parseFloat(volumeSlider.value);
+      clearTimeout(state.hideTimer);
+
+      // Détection du sens de variation
+      if (newV > state.lastVolumeL) {
+        volumeDirection.textContent = "Ajout d’eau";
+        volumeDirection.classList.remove('evap', 'hidden');
+        volumeDirection.classList.add('add');
+      } else if (newV < state.lastVolumeL) {
+        volumeDirection.textContent = "Évaporation";
+        volumeDirection.classList.remove('add', 'hidden');
+        volumeDirection.classList.add('evap');
+      }
+
+      // Réinitialise le compteur et lance le fondu après 5s
+      state.hideTimer = setTimeout(() => {
+        volumeDirection.classList.add('hidden');
+      }, 5000);
+
+      state.volumeL = newV;
+      state.lastVolumeL = newV;
+      updateBeakerAndResults();
+    });
+
+    soluteSelect.addEventListener('change', () => {
+      state.soluteKey = soluteSelect.value;
+      // changement de soluté => remise à zéro des quantités
+      state.totalMoles = 0;
+      state.totalMass = 0;
+      messageZone.textContent = "Soluté changé : la solution a été remise à zéro.";
+      updateAmountHelper();
+      updateBeakerAndResults();
+    });
+
+    document.querySelectorAll('input[name="mode"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        updateAmountHelper();
+      });
+    });
+
+    amountInput.addEventListener('input', () => {
+      updateAmountHelper();
+    });
+
+    addSoluteBtn.addEventListener('click', () => {
+      addSolute();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      resetAll();
+    });
+
+    // Initialisation
+    updateAmountHelper();
+    updateBeakerAndResults();
+  </script>
+</body>
+</html>
