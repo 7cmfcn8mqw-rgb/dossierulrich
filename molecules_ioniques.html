@@ -107,33 +107,6 @@
   pointer-events:none;
 }
     #zoneJeu { position:absolute; inset:0; }
-    #trashBin{
-      position:absolute;
-      left:8px;
-      bottom:8px;
-      width:72px;
-      height:72px;
-      opacity:0.85;
-      user-select:none;
-      pointer-events:none;
-    }
-    #trashBin .trashIcon{
-      width:100%;
-      height:100%;
-      display:block;
-    }
-    #trashBin .trashIcon path{
-      fill:#777;
-      transition: fill .15s ease;
-    }
-    #trashBin.highlight{
-      opacity:1;
-      filter: drop-shadow(0 0 6px rgba(0,0,0,0.4));
-      transform: scale(1.05);
-    }
-    #trashBin.highlight .trashIcon path{
-      fill:#444;
-    }
 
     #moleculeHalo{
       position:absolute;
@@ -395,6 +368,17 @@ background:#cce3da}
 .cation .ion-face *{color:#862f25!important}
 .anion .ion-face *{color:#134d7e!important}
 .btn:hover{background:#164d40}
+
+.cation,.ovl-ion.pos{--light:#ffe9da;--mid:#ffb198;--rim:#bd5747;--edge:#863d36}
+.anion,.ovl-ion.neg{--light:#e1f6ff;--mid:#91d0fb;--rim:#3983bd;--edge:#275581}
+.ion,.ion.fixed,.spawn,.ovl-ion{
+ border-color:transparent;
+ background: radial-gradient(ellipse 17% 10% at 32% 17%,#fffffff5,transparent),
+ radial-gradient(ellipse 45% 16% at 58% 98%,#ffffff72,transparent),
+ radial-gradient(circle at 36% 29%,white 0%,var(--light) 22%,var(--mid) 53%,var(--rim) 71%,var(--edge) 82%);
+ box-shadow:inset 1px 2px 3px #ffffff95,inset -2px -3px 5px #12203533, 2px 6px 7px -2px #20392e48;
+ text-shadow:0 1px 2px #ffffffcc;
+}
 </style></head>
 <body>
 <a href="https://7cmfcn8mqw-rgb.github.io/dossierulrich/" class="home-btn" aria-label="Retour au menu principal" title="Menu">⟵</a>
@@ -447,11 +431,6 @@ background:#cce3da}
         <div id="zoneJeu">
           <div id="moleculeHalo" aria-hidden="true"></div>
 
-          <div id="trashBin" aria-label="Poubelle">
-            <svg class="trashIcon" viewBox="0 0 24 24" role="img" aria-hidden="true">
-              <path d="M9 3h6a1 1 0 0 1 1 1v1h4a1 1 0 1 1 0 2h-1l-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7H3a1 1 0 1 1 0-2h4V4a1 1 0 0 1 1-1Zm1 2v0h4V4h-4v1Zm-2 4a1 1 0 1 1 2 0v9a1 1 0 1 1-2 0V9Zm4 0a1 1 0 1 1 2 0v9a1 1 0 1 1-2 0V9Zm4 0a1 1 0 1 1 2 0v9a1 1 0 1 1-2 0V9Z"/>
-            </svg>
-          </div>
 
         </div>
       </div>
@@ -468,6 +447,12 @@ background:#cce3da}
       <div class="tray" id="plateauCation"></div>
       <div style="margin-top:10px; font-weight:700;">Anion sélectionné</div>
       <div class="tray" id="plateau"></div>
+      <div style="margin-top:20px;width:min(310px,100%);padding-bottom:16px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:#20483d">
+          <input id="togglePairs" type="checkbox" checked style="width:18px;height:18px;accent-color:#39735c">Afficher les paires de charges
+        </label>
+        <div id="pairView" style="margin-top:10px;border:1px solid #b5cec1;border-radius:16px;background:#ffffffd9;padding:6px"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -807,20 +792,6 @@ function showMoleculeHalo(){
   halo._t = setTimeout(()=>{ halo.classList.remove('show'); }, 4000);
 }
 
-function isOverTrash(el){
-  const bin = document.getElementById('trashBin');
-  if(!bin) return false;
-  const br = bin.getBoundingClientRect();
-  const r  = el.getBoundingClientRect();
-  const cx = r.left + r.width/2;
-  const cy = r.top  + r.height/2;
-  return (cx>=br.left && cx<=br.right && cy>=br.top && cy<=br.bottom);
-}
-function setTrashHighlight(on){
-  const bin = document.getElementById('trashBin');
-  if(!bin) return;
-  if(on) bin.classList.add('highlight'); else bin.classList.remove('highlight');
-}
 
 function moleculeIsComplete(){
   const ions = [...zone.querySelectorAll('.ion')];
@@ -951,13 +922,6 @@ function dragStart(el, e){
     document.removeEventListener('touchmove', move);
     document.removeEventListener('touchend', up);
 
-    if(isOverTrash(el)){
-      setTrashHighlight(false);
-      if(current && current.core===el) current.core=null;
-      el.remove();
-      updateStatus();
-      return;
-    }
 
     if(!current.core){
       current.core = el;
@@ -1077,11 +1041,7 @@ function nouvellePartie(){
   zone.innerHTML='';
   zone.innerHTML=`
     <div id="moleculeHalo" aria-hidden="true"></div>
-    <div id="trashBin" aria-label="Poubelle">
-      <svg class="trashIcon" viewBox="0 0 24 24" role="img" aria-hidden="true">
-        <path d="M9 3h6a1 1 0 0 1 1 1v1h4a1 1 0 1 1 0 2h-1l-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 7H3a1 1 0 1 1 0-2h4V4a1 1 0 0 1 1-1Zm1 2v0h4V4h-4v1Zm-2 4a1 1 0 1 1 2 0v9a1 1 0 1 1-2 0V9Zm4 0a1 1 0 1 1 2 0v9a1 1 0 1 1-2 0V9Zm4 0a1 1 0 1 1 2 0v9a1 1 0 1 1-2 0V9Z"/>
-      </svg>
-    </div>`;
+    `;
   plateau.innerHTML='';
   plateauCation.innerHTML='';
   centre.textContent = "Dépose ici ton premier ion\nIl deviendra le noyau";
@@ -1548,6 +1508,66 @@ function isInsolublePair(cation, anion){
   return false;
 }
 
+const togglePairs = $('#togglePairs'), pairView = $('#pairView');
+let previousPairs='';
+function pairCharges(left,right,touch){
+  const owners=[];
+  function place(i,seen){
+    for(let j=0;j<right.length;j++)if(owners[j]==null&&touch(left[i],right[j])){owners[j]=i;return true;}
+    for(let j=0;j<right.length;j++){
+      if(seen.has(j)||!touch(left[i],right[j]))continue;
+      seen.add(j);
+      if(owners[j]==null || place(owners[j],seen)){
+        owners[j]=i; return true;
+      }
+    }
+    return false;
+  }
+  left.forEach((_,i)=>place(i,new Set()));
+  return owners;
+}
+function drawPairs(){
+  pairView.hidden=!togglePairs.checked;
+  if(pairView.hidden||!current)return;
+  const ions=Array.from(zone.querySelectorAll('.ion'));
+  const positive=ions.filter(i=>+i.dataset.charge>0), negative=ions.filter(i=>+i.dataset.charge<0);
+  const {cation:c,anion:a}=current;
+  function slots(list,n){return (list.length?list:[null]).flatMap(el=>Array(Math.abs(n)).fill(el))}
+  const L=slots(positive,c.charge), R=slots(negative,a.charge);
+  const pairs=pairCharges(L,R,(x,y)=>x&&y&&allowedTouch(x,y));
+  const key=JSON.stringify([c.name,a.name,L.length,R.length,pairs]);
+  if(key===previousPairs)return;
+  previousPairs=key;
+  const h=36*Math.max(L.length,R.length)+12;
+  const y=i=>24+36*i;
+  let svg='';
+  pairs.forEach((i,j)=>{
+    const d='M90 '+y(i)+' C144 '+y(i)+' 156 '+y(j)+' 210 '+y(j);
+    svg+='<path d="'+d+'" stroke="#508570" stroke-width="29"/><path d="'+d+'" stroke="#e5f5ec" stroke-width="25"/>';
+  });
+  function label(x,v,str,color,size){
+    svg+='<text x="'+x+'" y="'+(v+size*.34)+'" fill="'+color+'" font-size="'+size+'">'+str+'</text>';
+  }
+  function column(arr,ion,x,s,sign,color){
+    const n=Math.abs(ion.charge);
+    arr.forEach((_,i)=>{
+      if(i%n===0)label(x,y(i+(n-1)/2),toSubDigits(ion.sym),color,21);
+      label(s,y(i),sign,color,23);
+    });
+  }
+  column(L,c,38,90,'+','#923e2f');
+  column(R,a,262,210,'−','#155886');
+  const count=pairs.filter(i=>i!=null).length;
+  pairView.innerHTML='<svg viewBox="0 0 300 '+h+'" width="100%" text-anchor="middle" font-weight="700" fill="none" stroke-linecap="round" role="img" aria-label="'+count+' paire(s) de charges opposées">'+svg+'</svg>';
+}
+togglePairs.addEventListener('change',drawPairs);
+let pendingPairs=false;
+new MutationObserver(()=>{
+  if(!togglePairs.checked||pendingPairs)return;
+  pendingPairs=true;
+  requestAnimationFrame(()=>{pendingPairs=false;drawPairs()});
+}).observe(zone,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+drawPairs();
 </script>
 
 <div class="version-box">
