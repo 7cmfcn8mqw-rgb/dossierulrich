@@ -379,7 +379,12 @@ background:#cce3da}
  box-shadow:inset 1px 2px 3px #ffffff95,inset -2px -3px 5px #12203533, 2px 6px 7px -2px #20392e48;
  text-shadow:0 1px 2px #ffffffcc;
 }
-</style></head>
+</style><style>@keyframes tracePair {
+  0% {opacity:0;stroke-dashoffset:1;fill-opacity:0}
+  1% {opacity:1}
+  85% {fill-opacity:0}
+  100% {opacity:1;stroke-dashoffset:0;fill-opacity:1}
+}</style></head>
 <body>
 <a href="https://7cmfcn8mqw-rgb.github.io/dossierulrich/" class="home-btn" aria-label="Retour au menu principal" title="Menu">⟵</a>
 
@@ -449,7 +454,7 @@ background:#cce3da}
       <div class="tray" id="plateau"></div>
       <div style="margin-top:20px;width:min(310px,100%);padding-bottom:16px">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:#20483d">
-          <input id="togglePairs" type="checkbox" checked style="width:18px;height:18px;accent-color:#39735c">Afficher les paires de charges
+          <input id="togglePairs" type="checkbox" autocomplete="off" style="width:18px;height:18px;accent-color:#39735c">Afficher les paires de charges
         </label>
         <div id="pairView" style="margin-top:10px;border:1px solid #b5cec1;border-radius:16px;background:#ffffffd9;padding:6px"></div>
       </div>
@@ -896,9 +901,11 @@ function attachIfTouching(el){
   }
 }
 
-function dragStart(el, e){
+let draggingIon=null;
+function dragStart(el, e, created=false){
   if(el.dataset.fixed==="1" || el.classList.contains('fixed')) return;
-  e.preventDefault();
+  e.preventDefault?.();
+  draggingIon=el; const origin={left:el.style.left,top:el.style.top};
   const rect=el.getBoundingClientRect();
   const area=zone.getBoundingClientRect();
   const offX=e.clientX-rect.left;
@@ -916,13 +923,17 @@ function dragStart(el, e){
       if(_opp){ alignPair(el, _opp); } else { alignOne(el); }
     }
   }
-  function up(){
+  function up(event){
+    draggingIon=null;
+    document.removeEventListener('touchcancel', up);
     document.removeEventListener('mousemove', move);
     document.removeEventListener('mouseup', up);
     document.removeEventListener('touchmove', move);
     document.removeEventListener('touchend', up);
 
 
+    if(event.type==='touchcancel'){if(created)el.remove();else Object.assign(el.style,origin);updateStatus();drawPairs();return;}
+    requestAnimationFrame(drawPairs);
     if(!current.core){
       current.core = el;
       const pos = centrePosition();
@@ -946,6 +957,7 @@ function dragStart(el, e){
   document.addEventListener('mouseup', up);
   document.addEventListener('touchmove', move, {passive:false});
   document.addEventListener('touchend', up);
+  document.addEventListener('touchcancel', up);
 }
 function enableDrag(el){
   el.addEventListener('mousedown', (e)=> dragStart(el, e));
@@ -1076,7 +1088,7 @@ function nouvellePartie(){
     floating.style.top = y + 'px';
     zone.appendChild(floating);
     const e=evt.touches?evt.touches[0]:evt;
-    dragStart(floating, e);
+    dragStart(floating, e, true);
   }
   spawn.addEventListener('mousedown', (e)=>spawnOne('anion', e));
   spawn.addEventListener('touchstart', (e)=>{ spawnOne('anion', e); e.preventDefault(); }, {passive:false});
@@ -1528,7 +1540,8 @@ function pairCharges(left,right,touch){
 }
 function drawPairs(){
   pairView.hidden=!togglePairs.checked;
-  if(pairView.hidden||!current)return;
+  if(pairView.hidden||!current){previousPairs='';pairView.replaceChildren();return;}
+  if(draggingIon && zone.contains(draggingIon))return;
   const ions=Array.from(zone.querySelectorAll('.ion'));
   const positive=ions.filter(i=>+i.dataset.charge>0), negative=ions.filter(i=>+i.dataset.charge<0);
   const {cation:c,anion:a}=current;
@@ -1536,14 +1549,37 @@ function drawPairs(){
   const L=slots(positive,c.charge), R=slots(negative,a.charge);
   const pairs=pairCharges(L,R,(x,y)=>x&&y&&allowedTouch(x,y));
   const key=JSON.stringify([c.name,a.name,L.length,R.length,pairs]);
-  if(key===previousPairs)return;
+  if(key===previousPairs && pairView.firstElementChild?.exercise===current)return;
   previousPairs=key;
   const h=36*Math.max(L.length,R.length)+12;
   const y=i=>24+36*i;
   let svg='';
+  let diagram=pairView.firstElementChild;
+  if(!diagram || diagram.exercise!==current){
+    pairView.innerHTML='<svg width="100%" text-anchor="middle" font-weight="700" fill="none" stroke-linecap="round" role="img"><g></g><g></g></svg>';
+    diagram=pairView.firstElementChild;
+    diagram.exercise=current;
+  }
+  const [lines,labels]=diagram.children;
+  const now=performance.now();
+  let next=now;
+  const kept=new Set();
+  for(const path of Array.from(lines.children)){
+    const j=Number(path.dataset.right);
+    if(pairs[j]!==Number(path.dataset.left)){path.remove();continue;}
+    kept.add(j);
+    next=Math.max(next,path.readyAt);
+  }
   pairs.forEach((i,j)=>{
-    const d='M90 '+y(i)+' C144 '+y(i)+' 156 '+y(j)+' 210 '+y(j);
-    svg+='<path d="'+d+'" stroke="#508570" stroke-width="29"/><path d="'+d+'" stroke="#e5f5ec" stroke-width="25"/>';
+    if(kept.has(j))return;
+    const u=y(i),v=y(j),delay=next-now;
+    next+=1750;
+    const d=`M90 ${u-13.5} C144 ${u-13.5} 156 ${v-13.5} 210 ${v-13.5}
+      a13.5 13.5 0 0 1 0 27 C156 ${v+13.5} 144 ${u+13.5} 90 ${u+13.5}
+      a13.5 13.5 0 0 1 0 -27 Z`;
+    lines.insertAdjacentHTML('beforeend',`<path data-left="${i}" data-right="${j}" d="${d}" stroke="#508570" stroke-width="2" fill="#e5f5ec"
+      pathLength="1" stroke-dasharray="1 1" style="animation:tracePair 1.6s linear ${delay}ms both"/>`);
+    lines.lastElementChild.readyAt=next;
   });
   function label(x,v,str,color,size){
     svg+='<text x="'+x+'" y="'+(v+size*.34)+'" fill="'+color+'" font-size="'+size+'">'+str+'</text>';
@@ -1558,9 +1594,18 @@ function drawPairs(){
   column(L,c,38,90,'+','#923e2f');
   column(R,a,262,210,'−','#155886');
   const count=pairs.filter(i=>i!=null).length;
-  pairView.innerHTML='<svg viewBox="0 0 300 '+h+'" width="100%" text-anchor="middle" font-weight="700" fill="none" stroke-linecap="round" role="img" aria-label="'+count+' paire(s) de charges opposées">'+svg+'</svg>';
+  diagram.setAttribute('viewBox','0 0 300 '+h);
+  diagram.setAttribute('aria-label',count+' paire(s) de charges opposées');
+  labels.innerHTML=svg;
 }
-togglePairs.addEventListener('change',drawPairs);
+function positionFormula(){
+  const chip=document.getElementById('formulaChip');
+  const anchor=togglePairs.checked ? pairView : document.getElementById('statusChip');
+  anchor.after(chip);
+  chip.style.marginTop=togglePairs.checked ? '10px' : '';
+}
+positionFormula();
+togglePairs.addEventListener('change',()=>{positionFormula();drawPairs();});
 let pendingPairs=false;
 new MutationObserver(()=>{
   if(!togglePairs.checked||pendingPairs)return;
